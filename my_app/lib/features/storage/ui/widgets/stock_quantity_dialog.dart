@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/l10n.dart';
+
 Future<int?> showStockQuantityDialog(
   BuildContext context, {
   required String locationPath,
@@ -31,8 +33,9 @@ class _StockQuantityDialogState extends State<_StockQuantityDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
-      title: const Text('Add stock'),
+      title: Text(l10n.addStock),
       content: Form(
         key: _formKey,
         child: Column(
@@ -46,11 +49,11 @@ class _StockQuantityDialogState extends State<_StockQuantityDialog> {
               controller: _quantityController,
               autofocus: true,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Quantity to add'),
+              decoration: InputDecoration(labelText: l10n.quantityToAdd),
               validator: (value) {
                 final quantity = int.tryParse(value?.trim() ?? '');
                 return quantity == null || quantity <= 0
-                    ? 'Enter a whole number greater than zero'
+                    ? l10n.quantityGreaterThanZero
                     : null;
               },
             ),
@@ -60,14 +63,14 @@ class _StockQuantityDialogState extends State<_StockQuantityDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           onPressed: () {
             if (!_formKey.currentState!.validate()) return;
             Navigator.pop(context, int.parse(_quantityController.text.trim()));
           },
-          child: const Text('Add stock'),
+          child: Text(l10n.addStock),
         ),
       ],
     );

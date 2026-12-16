@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../auth/models/app_user.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/brand_header.dart';
 import '../../models/stock_batch_balance.dart';
 import '../../models/stock_movement.dart';
@@ -18,11 +19,13 @@ class StorageOverviewPage extends StatelessWidget {
     required this.items,
     this.movements = const [],
     this.batchBalances = const [],
+    this.expiryWarningDays = 30,
     required this.role,
     required this.onLogout,
     required this.onOpenActivity,
     required this.onOpenStorage,
     required this.onOpenItem,
+    this.onOpenSettings,
     this.onAdd,
     this.onEdit,
     this.onDelete,
@@ -34,11 +37,13 @@ class StorageOverviewPage extends StatelessWidget {
   final List<StorageItem> items;
   final List<StockMovement> movements;
   final List<StockBatchBalance> batchBalances;
+  final int expiryWarningDays;
   final UserRole role;
   final VoidCallback onLogout;
   final VoidCallback onOpenActivity;
   final VoidCallback onOpenStorage;
   final ValueChanged<StorageItem> onOpenItem;
+  final VoidCallback? onOpenSettings;
   final VoidCallback? onAdd;
   final VoidCallback? onManageUsers;
   final ValueChanged<StorageItem>? onEdit;
@@ -48,6 +53,7 @@ class StorageOverviewPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final totalUnits = items.fold<int>(
@@ -61,6 +67,7 @@ class StorageOverviewPage extends StatelessWidget {
     final alertCounts = DashboardAlertCounts.calculate(
       items: items,
       batches: batchBalances,
+      expiringSoonDays: expiryWarningDays,
     );
     final lowStockItems = items.where((item) => item.isLowStock).toList()
       ..sort((left, right) => left.currentStock.compareTo(right.currentStock));
@@ -109,15 +116,13 @@ class StorageOverviewPage extends StatelessWidget {
           onAdd: onAdd,
           onLogout: onLogout,
           onOpenActivity: onOpenActivity,
+          onOpenSettings: onOpenSettings,
           onManageUsers: onManageUsers,
         ),
         const SizedBox(height: 28),
-        Text('Warehouse dashboard', style: textTheme.headlineMedium),
+        Text(l10n.overviewTitle, style: textTheme.headlineMedium),
         const SizedBox(height: 10),
-        Text(
-          'A live view of stock, value, and activity.',
-          style: textTheme.bodyLarge,
-        ),
+        Text(l10n.overviewSubtitle, style: textTheme.bodyLarge),
         if (items.isEmpty && onAdd != null) ...[
           const SizedBox(height: 16),
           StorageEmptyState(hasItems: false, onAdd: onAdd),
@@ -126,37 +131,37 @@ class StorageOverviewPage extends StatelessWidget {
         _DashboardMetricGrid(
           cards: [
             StorageSummaryCard(
-              label: 'ITEMS',
+              label: l10n.metricItems,
               value: '${items.length}',
               icon: Icons.widgets_outlined,
             ),
             StorageSummaryCard(
-              label: 'TOTAL UNITS',
+              label: l10n.metricTotalUnits,
               value: '$totalUnits',
               icon: Icons.layers_outlined,
             ),
             StorageSummaryCard(
-              label: 'STOCK VALUE',
+              label: l10n.metricStockValue,
               value: totalStockValue.toStringAsFixed(2),
               icon: Icons.account_balance_wallet_outlined,
             ),
             StorageSummaryCard(
-              label: 'LOW STOCK',
+              label: l10n.metricLowStock,
               value: '${alertCounts.lowStockItems}',
               icon: Icons.warning_amber_outlined,
             ),
             StorageSummaryCard(
-              label: 'EXPIRING SOON',
+              label: l10n.metricExpiringSoon,
               value: '${alertCounts.expiringSoonBatches}',
               icon: Icons.event_outlined,
             ),
             StorageSummaryCard(
-              label: "TODAY'S IN",
+              label: l10n.metricTodayIn,
               value: '$todayInCount',
               icon: Icons.call_received_outlined,
             ),
             StorageSummaryCard(
-              label: "TODAY'S OUT",
+              label: l10n.metricTodayOut,
               value: '$todayOutCount',
               icon: Icons.call_made_outlined,
             ),
@@ -165,20 +170,25 @@ class StorageOverviewPage extends StatelessWidget {
         const SizedBox(height: 24),
         if (alertCounts.expiringSoonBatches > 0 && onOpenExpiry != null)
           Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd,
             child: TextButton.icon(
               onPressed: onOpenExpiry,
               icon: const Icon(Icons.event_note_outlined),
-              label: const Text('Review expiry alerts'),
+              label: Text(l10n.reviewExpiryAlerts),
             ),
           ),
         if (items.isNotEmpty) ...[
           if (lowStockItems.isNotEmpty) ...[
             Row(
               children: [
-                Expanded(child: Text('Low stock', style: textTheme.titleLarge)),
+                Expanded(
+                  child: Text(
+                    l10n.lowStockHeading,
+                    style: textTheme.titleLarge,
+                  ),
+                ),
                 Text(
-                  '${lowStockItems.length} item(s)',
+                  l10n.lowStockItemCount(lowStockItems.length),
                   style: textTheme.bodySmall,
                 ),
               ],
@@ -196,8 +206,11 @@ class StorageOverviewPage extends StatelessWidget {
                   ),
                   title: Text(item.name),
                   subtitle: Text(
-                    '${item.currentStock} ${item.unitOfMeasure.label} '
-                    'remaining · reorder at ${item.minStock}',
+                    l10n.lowStockSubtitle(
+                      item.currentStock,
+                      localizedUnit(l10n, item.unitOfMeasure),
+                      item.minStock ?? 0,
+                    ),
                   ),
                   trailing: onReceiveStock == null
                       ? null
@@ -206,7 +219,7 @@ class StorageOverviewPage extends StatelessWidget {
                           child: FilledButton.tonal(
                             key: Key('receive-low-stock-${item.id}'),
                             onPressed: () => onReceiveStock!(item),
-                            child: const Text('Receive'),
+                            child: Text(l10n.receive),
                           ),
                         ),
                 ),
@@ -216,12 +229,9 @@ class StorageOverviewPage extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text('Recently added', style: textTheme.titleLarge),
+                child: Text(l10n.recentlyAdded, style: textTheme.titleLarge),
               ),
-              TextButton(
-                onPressed: onOpenStorage,
-                child: const Text('See all'),
-              ),
+              TextButton(onPressed: onOpenStorage, child: Text(l10n.seeAll)),
             ],
           ),
           const SizedBox(height: 8),
@@ -237,8 +247,8 @@ class StorageOverviewPage extends StatelessWidget {
               ),
           const SizedBox(height: 12),
           _BreakdownCard(
-            title: 'By category',
-            emptyText: 'Categories will appear as you add items.',
+            title: l10n.byCategory,
+            emptyText: l10n.byCategoryEmpty,
             isEmpty: categoryCounts.isEmpty,
             child: Wrap(
               spacing: 8,
@@ -250,7 +260,12 @@ class StorageOverviewPage extends StatelessWidget {
                 );
                 return Chip(
                   avatar: Icon(style.icon, size: 18, color: style.accentColor),
-                  label: Text('${entry.key} · ${entry.value}'),
+                  label: Text(
+                    l10n.categoryChip(
+                      localizedCategory(l10n, entry.key),
+                      entry.value,
+                    ),
+                  ),
                   backgroundColor: style.softColor,
                 );
               }).toList(),
@@ -258,8 +273,8 @@ class StorageOverviewPage extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _BreakdownCard(
-            title: 'By location',
-            emptyText: 'Stock locations will appear as you receive stock.',
+            title: l10n.byLocation,
+            emptyText: l10n.byLocationEmpty,
             isEmpty: locationCounts.isEmpty,
             child: Wrap(
               spacing: 8,
@@ -271,7 +286,7 @@ class StorageOverviewPage extends StatelessWidget {
                     size: 18,
                     color: colors.primary,
                   ),
-                  label: Text('${entry.key} · ${entry.value} units'),
+                  label: Text(l10n.locationChip(entry.key, entry.value)),
                 );
               }).toList(),
             ),
@@ -284,11 +299,11 @@ class StorageOverviewPage extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text('Recent movements', style: textTheme.titleLarge),
+                child: Text(l10n.recentMovements, style: textTheme.titleLarge),
               ),
               TextButton(
                 onPressed: onOpenStorage,
-                child: const Text('Inventory'),
+                child: Text(l10n.inventoryLabel),
               ),
             ],
           ),
@@ -297,7 +312,7 @@ class StorageOverviewPage extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(18),
                 child: Text(
-                  'Stock activity will appear here as you record movements.',
+                  l10n.recentMovementsEmpty,
                   style: textTheme.bodySmall,
                 ),
               ),
@@ -358,6 +373,7 @@ class _RecentMovementTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final isOut =
@@ -379,12 +395,13 @@ class _RecentMovementTile extends StatelessWidget {
           isOut ? Icons.call_made_outlined : Icons.call_received_outlined,
           color: isOut ? colors.error : colors.primary,
         ),
-        title: Text(item?.name ?? 'Archived item'),
+        title: Text(item?.name ?? l10n.archivedItem),
         subtitle: Text(
-          '${movement.type.label} · ${movement.reason} · $timestamp',
+          '${localizedMovementType(l10n, movement.type)} · '
+          '${movement.reason} · $timestamp',
         ),
         trailing: Text(
-          '$quantity ${movement.unit.label}',
+          '$quantity ${localizedUnit(l10n, movement.unit)}',
           style: textTheme.labelLarge,
         ),
         isThreeLine: false,

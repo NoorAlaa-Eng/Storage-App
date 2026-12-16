@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'core/constants/app_constants.dart';
 import 'core/data/sync_repository.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/auth_service.dart';
@@ -16,6 +15,10 @@ import 'features/storage/state/party_controller.dart';
 import 'features/storage/state/storage_controller.dart';
 import 'features/storage/services/local_alert_service.dart';
 import 'features/storage/ui/pages/storage_home_page.dart';
+import 'features/settings/data/settings_repository.dart';
+import 'features/settings/models/app_settings.dart';
+import 'features/settings/state/settings_controller.dart';
+import 'l10n/l10n.dart';
 
 class MyApp extends StatelessWidget {
   const MyApp({
@@ -27,6 +30,7 @@ class MyApp extends StatelessWidget {
     this.activityLogRepository,
     this.localAlertService,
     this.syncRepository,
+    this.settingsRepository,
     this.authService = const DemoAuthService(),
   });
 
@@ -37,6 +41,7 @@ class MyApp extends StatelessWidget {
   final ActivityLogRepository? activityLogRepository;
   final LocalAlertService? localAlertService;
   final SyncRepository? syncRepository;
+  final SettingsRepository? settingsRepository;
   final AuthService authService;
 
   @override
@@ -65,15 +70,35 @@ class MyApp extends StatelessWidget {
         syncRepositoryProvider.overrideWithValue(
           syncRepository ?? const DisabledSyncRepository(),
         ),
+        settingsRepositoryProvider.overrideWithValue(
+          settingsRepository ?? InMemorySettingsRepository(),
+        ),
       ],
-      child: MaterialApp(
-        title: AppConstants.appName,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        themeMode: ThemeMode.system,
-        home: AppSessionGate(authService: authService),
-      ),
+      child: _AppRoot(authService: authService),
+    );
+  }
+}
+
+class _AppRoot extends ConsumerWidget {
+  const _AppRoot({required this.authService});
+
+  final AuthService authService;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings =
+        ref.watch(settingsControllerProvider).asData?.value ??
+        AppSettings.defaults;
+    return MaterialApp(
+      onGenerateTitle: (context) => context.l10n.appTitle,
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: settings.themeMode,
+      locale: settings.language.locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: AppSessionGate(authService: authService),
     );
   }
 }
@@ -101,7 +126,7 @@ class AppSessionGate extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Could not load your saved login.',
+                      context.l10n.sessionLoadError,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: 8),
@@ -113,7 +138,7 @@ class AppSessionGate extends ConsumerWidget {
                     OutlinedButton(
                       onPressed: () =>
                           ref.invalidate(sessionControllerProvider),
-                      child: const Text('Try again'),
+                      child: Text(context.l10n.tryAgain),
                     ),
                   ],
                 ),

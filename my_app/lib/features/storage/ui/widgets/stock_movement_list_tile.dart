@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../models/stock_movement.dart';
-import '../../models/storage_item.dart';
 
 class StockMovementListTile extends StatelessWidget {
   const StockMovementListTile({
@@ -19,10 +19,11 @@ class StockMovementListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final locationDescription = _locationDescription();
-    final quantityDescription = _quantityDescription();
+    final quantityDescription = _quantityDescription(l10n);
 
     return Card(
       child: ListTile(
@@ -56,22 +57,22 @@ class StockMovementListTile extends StatelessWidget {
               ),
               if (movement.referenceNumber != null)
                 Text(
-                  'Ref: ${movement.referenceNumber}',
+                  l10n.movementRef(movement.referenceNumber!),
                   style: textTheme.bodySmall,
                 ),
               if (movement.supplierCustomer != null)
                 Text(
-                  'Party: ${movement.supplierCustomer}',
+                  l10n.movementParty(movement.supplierCustomer!),
                   style: textTheme.bodySmall,
                 ),
               if (movement.batchNumber != null)
                 Text(
-                  'Batch: ${movement.batchNumber}',
+                  l10n.movementBatch(movement.batchNumber!),
                   style: textTheme.bodySmall,
                 ),
               if (movement.expiryDate != null)
                 Text(
-                  'Expiry: ${_formatShortDate(movement.expiryDate!)}',
+                  l10n.movementExpiry(_formatShortDate(movement.expiryDate!)),
                   style: textTheme.bodySmall,
                 ),
               if (movement.note != null)
@@ -88,9 +89,12 @@ class StockMovementListTile extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(movement.type.label, style: textTheme.labelSmall),
             Text(
-              '$quantityDescription ${movement.unit.label}',
+              localizedMovementType(l10n, movement.type),
+              style: textTheme.labelSmall,
+            ),
+            Text(
+              '$quantityDescription ${localizedUnit(l10n, movement.unit)}',
               style: textTheme.titleSmall,
             ),
           ],
@@ -109,9 +113,9 @@ class StockMovementListTile extends StatelessWidget {
     return fromPath ?? toPath ?? '';
   }
 
-  String _quantityDescription() {
+  String _quantityDescription(AppLocalizations l10n) {
     if (movement.type == StockMovementType.transfer) {
-      return '${movement.quantity} moved';
+      return l10n.movementQtyMoved(movement.quantity);
     }
     if (movement.type == StockMovementType.outStock ||
         (movement.type == StockMovementType.adjustment &&

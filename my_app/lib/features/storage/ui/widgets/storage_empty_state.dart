@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/l10n.dart';
+
 class StorageEmptyState extends StatelessWidget {
   const StorageEmptyState({super.key, required this.hasItems, this.onAdd});
 
@@ -8,6 +10,7 @@ class StorageEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -23,14 +26,12 @@ class StorageEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              hasItems ? 'No matching items' : 'Nothing in storage yet',
+              hasItems ? l10n.emptyNoMatchTitle : l10n.emptyNoItemsTitle,
               style: textTheme.titleMedium,
             ),
             const SizedBox(height: 6),
             Text(
-              hasItems
-                  ? 'Try another name, category, or location.'
-                  : 'Add your first item to start keeping track.',
+              hasItems ? l10n.emptyNoMatchBody : l10n.emptyNoItemsBody,
               textAlign: TextAlign.center,
               style: textTheme.bodySmall,
             ),
@@ -39,7 +40,7 @@ class StorageEmptyState extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: onAdd,
                 icon: const Icon(Icons.add),
-                label: const Text('Add your first item'),
+                label: Text(l10n.emptyAddFirstItem),
               ),
             ],
           ],

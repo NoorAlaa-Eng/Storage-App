@@ -28,17 +28,17 @@ extension WarehouseReportTypeLabel on WarehouseReportType {
 class WarehouseReportData {
   const WarehouseReportData({
     required this.type,
+    required this.title,
     required this.headers,
     required this.rows,
     required this.generatedAt,
   });
 
   final WarehouseReportType type;
+  final String title;
   final List<String> headers;
   final List<List<Object?>> rows;
   final DateTime generatedAt;
-
-  String get title => type.label;
 }
 
 class WarehouseReportService {
@@ -83,6 +83,7 @@ class WarehouseReportService {
     };
     return WarehouseReportData(
       type: type,
+      title: type.label,
       headers: _headers(type),
       rows: rows,
       generatedAt: generatedAt,

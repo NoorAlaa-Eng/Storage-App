@@ -52,6 +52,13 @@ their stock movements, and where they are stored.
   platforms after granting notification permission.
 - Persist inventory and the demo login session locally with Hive CE.
 - Light and dark themes, responsive layouts, and accessible text scaling.
+- Switch between English and Arabic (or follow the device language) with full
+  right-to-left layout support; strings are managed in ARB files under
+  `lib/l10n/`.
+- Configure theme, language, default low-stock threshold, expiry warning window,
+  and default unit in Settings; preferences persist locally.
+- Use a bottom navigation bar on phones and a navigation rail on tablets and
+  Windows desktop.
 
 ### Demo sign-in
 
@@ -75,6 +82,25 @@ Roles and audit records are stored locally in Hive. They are intended for a
 single-device demo and are not secure authentication or a tamper-proof audit
 trail; multi-user enforcement and trusted identity require a backend.
 
+### Settings and languages
+
+The Settings page is available from the account menu. It stores preferences in
+a Hive box along with the inventory data:
+
+- **Theme**: system, light, or dark.
+- **Language**: device language, English, or Arabic. Arabic switches the app to
+  right-to-left layout.
+- **Inventory defaults**: default low-stock threshold (suggested when creating
+  items), expiry warning window (used by expiry alerts and the expiry page), and
+  default unit of measure.
+
+The report screen's table, titles, PDF/Excel export actions, and most UI text
+follow the selected language. PDF files use the built-in PDF font and therefore
+keep report column labels and titles in English to avoid missing Arabic glyphs;
+Excel workbooks support Arabic text. Exported report values such as stored unit
+names and historical movement reasons remain in the language in which they were
+recorded.
+
 ## Screenshots
 
 | Screen | Placeholder |
@@ -87,6 +113,7 @@ trail; multi-user enforcement and trusted identity require a backend.
 | Reports | Replace with a screenshot of report selection and export actions. |
 | Item details | Replace with a screenshot of stock value, stock by location, and history. |
 | Item label | Replace with a screenshot of the generated QR/barcode label PDF. |
+| Settings | Replace with a screenshot of language, theme, and inventory defaults. |
 
 ## Project structure
 
@@ -106,6 +133,12 @@ lib/
       auth_service.dart
       login_page.dart
       user_management_page.dart
+    settings/
+      data/
+      models/
+      state/
+      ui/
+        settings_page.dart
     storage/
       data/
         activity_log_repository.dart
@@ -123,13 +156,22 @@ lib/
           storage_counts_page.dart
           stock_count_session_page.dart
         widgets/
+  l10n/
+    app_en.arb
+    app_ar.arb
+    l10n.dart
+    generated/
   shared/
     widgets/
 assets/
   branding/
+l10n.yaml
 test/
   features/
     auth/data/
+    settings/
+      data/
+      models/
     storage/
       data/
       models/
@@ -206,6 +248,12 @@ changes; they do not run a background schedule while the app is closed.
 ```shell
 flutter analyze
 flutter test
+```
+
+After editing ARB files in `lib/l10n/`, regenerate localization code with:
+
+```shell
+flutter gen-l10n
 ```
 
 ## Branding assets

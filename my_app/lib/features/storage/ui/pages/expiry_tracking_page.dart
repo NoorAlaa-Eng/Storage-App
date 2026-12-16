@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../models/stock_batch_balance.dart';
 import '../../models/storage_item.dart';
 import '../../models/storage_location.dart';
@@ -26,7 +27,16 @@ class _ExpiryTrackingPageState extends State<ExpiryTrackingPage> {
   late int _expiringSoonDays = widget.expiringSoonDays;
 
   @override
+  void didUpdateWidget(covariant ExpiryTrackingPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.expiringSoonDays != widget.expiringSoonDays) {
+      _expiringSoonDays = widget.expiringSoonDays;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final today = DateTime.now();
     final startOfToday = DateTime(today.year, today.month, today.day);
     final cutoff = startOfToday.add(Duration(days: _expiringSoonDays));
@@ -54,26 +64,26 @@ class _ExpiryTrackingPageState extends State<ExpiryTrackingPage> {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Expiry & batches'),
+          title: Text(l10n.expiryTitle),
           actions: [
             PopupMenuButton<int>(
-              tooltip: 'Change expiry window',
+              tooltip: l10n.expiryChangeWindow,
               initialValue: _expiringSoonDays,
               onSelected: (days) => setState(() => _expiringSoonDays = days),
-              itemBuilder: (context) => const [
-                PopupMenuItem(value: 7, child: Text('Next 7 days')),
-                PopupMenuItem(value: 14, child: Text('Next 14 days')),
-                PopupMenuItem(value: 30, child: Text('Next 30 days')),
-                PopupMenuItem(value: 60, child: Text('Next 60 days')),
-                PopupMenuItem(value: 90, child: Text('Next 90 days')),
+              itemBuilder: (context) => [
+                for (final days in const [7, 14, 30, 60, 90])
+                  PopupMenuItem(
+                    value: days,
+                    child: Text(context.l10n.expiryNextDays(days)),
+                  ),
               ],
               icon: const Icon(Icons.tune),
             ),
           ],
           bottom: TabBar(
             tabs: [
-              Tab(text: 'Expiring soon (${expiringSoon.length})'),
-              Tab(text: 'Expired (${expired.length})'),
+              Tab(text: l10n.expiringSoonTab(expiringSoon.length)),
+              Tab(text: l10n.expiredTab(expired.length)),
             ],
           ),
         ),
@@ -83,15 +93,14 @@ class _ExpiryTrackingPageState extends State<ExpiryTrackingPage> {
               batches: expiringSoon,
               items: widget.items,
               locations: widget.locations,
-              emptyMessage:
-                  'No batches expiring in the next $_expiringSoonDays days.',
+              emptyMessage: l10n.noBatchesExpiring(_expiringSoonDays),
             ),
             _ExpiryBatchList(
               batches: expired,
               items: widget.items,
               locations: widget.locations,
               expired: true,
-              emptyMessage: 'No expired stock batches.',
+              emptyMessage: l10n.noExpiredBatches,
             ),
           ],
         ),
@@ -117,6 +126,7 @@ class _ExpiryBatchList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final itemById = {for (final item in items) item.id: item};
@@ -166,12 +176,20 @@ class _ExpiryBatchList extends StatelessWidget {
                     : colors.onTertiaryContainer,
               ),
             ),
-            title: Text(item?.name ?? 'Unknown item'),
+            title: Text(item?.name ?? l10n.unknownItem),
             subtitle: Text(
-              '${batch.label} · ${batch.quantity} '
-              '${item?.unitOfMeasure.label ?? 'units'}\n'
-              '${location == null ? batch.locationId : locationPath(location, locations)}'
-              ' · ${expired ? 'Expired' : 'Expires'} ${_formatDate(expiry)}',
+              l10n.expiryBatchSubtitle(
+                batch.label,
+                batch.quantity,
+                item == null
+                    ? l10n.unitPiece
+                    : localizedUnit(l10n, item.unitOfMeasure),
+                location == null
+                    ? batch.locationId
+                    : locationPath(location, locations),
+                expired ? l10n.expiredLabel : l10n.expiresLabel,
+                _formatDate(expiry),
+              ),
               style: textTheme.bodySmall,
             ),
             isThreeLine: true,

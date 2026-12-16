@@ -11,6 +11,7 @@ class AppConstants {
   static const sessionBoxName = 'storehouse_session';
   static const userRolesBoxName = 'storehouse_user_roles';
   static const activityLogBoxName = 'storehouse_activity_log';
+  static const settingsBoxName = 'storehouse_settings';
   static const storageCategories = [
     'General',
     'Electronics',

@@ -11,6 +11,7 @@ import 'features/storage/data/party_repository.dart';
 import 'features/storage/data/storage_repository.dart';
 import 'features/storage/data/activity_log_repository.dart';
 import 'features/storage/services/local_alert_service.dart';
+import 'features/settings/data/settings_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,6 +37,7 @@ Future<void> main() async {
   final activityLogBox = await Hive.openBox<String>(
     AppConstants.activityLogBoxName,
   );
+  final settingsBox = await Hive.openBox<String>(AppConstants.settingsBoxName);
   final userRoleRepository = HiveUserRoleRepository(userRolesBox);
   final localAlertService = LocalAlertService();
   await localAlertService.initialize();
@@ -54,6 +56,7 @@ Future<void> main() async {
       partyRepository: HivePartyRepository(partiesBox),
       localAlertService: localAlertService,
       sessionRepository: HiveSessionRepository(sessionBox),
+      settingsRepository: HiveSettingsRepository(settingsBox),
     ),
   );
 }

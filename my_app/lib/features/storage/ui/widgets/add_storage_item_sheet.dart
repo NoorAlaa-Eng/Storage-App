@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../l10n/l10n.dart';
 import '../../models/storage_item.dart';
 import '../../models/storage_location.dart';
 import 'location_picker_sheet.dart';
@@ -27,12 +28,16 @@ class AddStorageItemSheet extends StatefulWidget {
     required this.locations,
     this.initialItem,
     this.initialBarcode,
+    this.defaultUnit = UnitOfMeasure.piece,
+    this.defaultMinStock,
     this.onScanBarcode,
   });
 
   final List<StorageLocation> locations;
   final StorageItem? initialItem;
   final String? initialBarcode;
+  final UnitOfMeasure defaultUnit;
+  final int? defaultMinStock;
   final Future<String?> Function()? onScanBarcode;
 
   @override
@@ -82,11 +87,14 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
     );
     _openingStockController = TextEditingController(text: '0');
     _minStockController = TextEditingController(
-      text: item?.minStock?.toString() ?? '',
+      text:
+          item?.minStock?.toString() ??
+          widget.defaultMinStock?.toString() ??
+          '',
     );
     _notesController = TextEditingController(text: item?.notes ?? '');
     _category = item?.category ?? AppConstants.storageCategories.first;
-    _unit = item?.unitOfMeasure ?? UnitOfMeasure.piece;
+    _unit = item?.unitOfMeasure ?? widget.defaultUnit;
     _baseUnit = item?.baseUnit ?? _unit;
     _selectedLocationId = item?.defaultLocationId;
     _photoBase64 = item?.photoBase64;
@@ -175,14 +183,16 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
   }
 
   String? _requiredText(String? value, String label) {
-    if (value == null || value.trim().isEmpty) return '$label is required';
+    if (value == null || value.trim().isEmpty) {
+      return context.l10n.fieldRequired(label);
+    }
     return null;
   }
 
   String? _validatePrice(String? value, String label) {
     final price = double.tryParse(value?.trim() ?? '');
     if (price == null || !price.isFinite || price < 0) {
-      return 'Enter a valid $label of 0 or more';
+      return context.l10n.fieldInvalidPrice(label);
     }
     return null;
   }
@@ -190,7 +200,7 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
   String? _validateNonNegativeInteger(String? value, String label) {
     final quantity = int.tryParse(value?.trim() ?? '');
     if (quantity == null || quantity < 0) {
-      return 'Enter a whole number of 0 or more for $label';
+      return context.l10n.fieldInvalidInteger(label);
     }
     return null;
   }
@@ -204,12 +214,12 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Take a photo'),
+              title: Text(context.l10n.photoTake),
               onTap: () => Navigator.pop(context, ImageSource.camera),
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Choose from gallery'),
+              title: Text(context.l10n.photoGallery),
               onTap: () => Navigator.pop(context, ImageSource.gallery),
             ),
           ],
@@ -239,13 +249,13 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
       if (!mounted) return;
       setState(() {
         _photoError = source == ImageSource.camera
-            ? 'Camera access is not available on this device.'
-            : 'Could not open the photo gallery.';
+            ? context.l10n.photoCameraUnavailable
+            : context.l10n.photoGalleryFailed;
       });
     } on MissingPluginException {
       if (!mounted) return;
       setState(() {
-        _photoError = 'Photo selection is not supported on this platform.';
+        _photoError = context.l10n.photoUnsupported;
       });
     } finally {
       if (mounted) setState(() => _isPickingPhoto = false);
@@ -254,6 +264,7 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
@@ -285,14 +296,12 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
                 ),
                 const SizedBox(height: 22),
                 Text(
-                  _isEditing ? 'Edit item' : 'Add an item',
+                  _isEditing ? l10n.editItemTitle : l10n.addItemTitle,
                   style: textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  _isEditing
-                      ? 'Update item details. Stock changes are recorded separately.'
-                      : 'Record the item details and its opening stock.',
+                  _isEditing ? l10n.editItemSubtitle : l10n.addItemSubtitle,
                   style: textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 22),
@@ -301,23 +310,24 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
                   controller: _nameController,
                   autofocus: !_isEditing,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(labelText: 'Item name'),
-                  validator: (value) => _requiredText(value, 'Item name'),
+                  decoration: InputDecoration(labelText: l10n.itemNameLabel),
+                  validator: (value) =>
+                      _requiredText(value, l10n.itemNameLabel),
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
                   key: const Key('storage-item-sku'),
                   controller: _skuController,
                   textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(
-                    labelText: 'SKU',
-                    helperText: 'Leave blank to generate a unique SKU.',
+                  decoration: InputDecoration(
+                    labelText: l10n.skuLabel,
+                    helperText: l10n.skuHelper,
                   ),
                   validator: (value) {
                     final sku = value?.trim() ?? '';
                     if (sku.isEmpty) return null;
                     if (!RegExp(r'^[A-Za-z0-9._-]{3,32}$').hasMatch(sku)) {
-                      return 'Use 3–32 letters, numbers, dots, or hyphens';
+                      return l10n.skuInvalid;
                     }
                     return null;
                   },
@@ -330,15 +340,15 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
                         key: const Key('storage-item-barcode'),
                         controller: _barcodeController,
                         keyboardType: TextInputType.text,
-                        decoration: const InputDecoration(
-                          labelText: 'Barcode (optional)',
+                        decoration: InputDecoration(
+                          labelText: l10n.barcodeOptional,
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     IconButton(
                       key: const Key('scan-item-barcode'),
-                      tooltip: 'Scan barcode',
+                      tooltip: l10n.scanBarcode,
                       onPressed: widget.onScanBarcode == null
                           ? null
                           : _scanBarcode,
@@ -348,13 +358,14 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
                 ),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _category,
-                  decoration: const InputDecoration(labelText: 'Category'),
+                  decoration: InputDecoration(labelText: l10n.categoryLabel),
                   items: AppConstants.storageCategories
                       .map(
                         (category) => DropdownMenuItem(
                           value: category,
-                          child: Text(category),
+                          child: Text(localizedCategory(l10n, category)),
                         ),
                       )
                       .toList(),
@@ -368,13 +379,14 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
                     Expanded(
                       child: DropdownButtonFormField<UnitOfMeasure>(
                         key: const Key('storage-unit'),
+                        isExpanded: true,
                         initialValue: _unit,
-                        decoration: const InputDecoration(labelText: 'Unit'),
+                        decoration: InputDecoration(labelText: l10n.unitLabel),
                         items: UnitOfMeasure.values
                             .map(
                               (unit) => DropdownMenuItem(
                                 value: unit,
-                                child: Text(unit.label),
+                                child: Text(localizedUnit(l10n, unit)),
                               ),
                             )
                             .toList(),
@@ -393,15 +405,16 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: DropdownButtonFormField<UnitOfMeasure>(
+                        isExpanded: true,
                         initialValue: _baseUnit,
-                        decoration: const InputDecoration(
-                          labelText: 'Base unit',
+                        decoration: InputDecoration(
+                          labelText: l10n.baseUnitLabel,
                         ),
                         items: UnitOfMeasure.values
                             .map(
                               (unit) => DropdownMenuItem(
                                 value: unit,
-                                child: Text(unit.label),
+                                child: Text(localizedUnit(l10n, unit)),
                               ),
                             )
                             .toList(),
@@ -419,14 +432,14 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  decoration: const InputDecoration(
-                    labelText: 'Base units per selected unit',
-                    helperText: 'Example: 1 carton = 24 pieces.',
+                  decoration: InputDecoration(
+                    labelText: l10n.conversionLabel,
+                    helperText: l10n.conversionHelper,
                   ),
                   validator: (value) {
                     final factor = double.tryParse(value?.trim() ?? '');
                     if (factor == null || !factor.isFinite || factor <= 0) {
-                      return 'Enter a conversion factor greater than 0';
+                      return l10n.conversionInvalid;
                     }
                     return null;
                   },
@@ -441,11 +454,11 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: const InputDecoration(
-                          labelText: 'Cost price',
+                        decoration: InputDecoration(
+                          labelText: l10n.costPriceLabel,
                         ),
                         validator: (value) =>
-                            _validatePrice(value, 'cost price'),
+                            _validatePrice(value, l10n.costPriceField),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -456,11 +469,11 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: const InputDecoration(
-                          labelText: 'Selling price',
+                        decoration: InputDecoration(
+                          labelText: l10n.sellingPriceLabel,
                         ),
                         validator: (value) =>
-                            _validatePrice(value, 'selling price'),
+                            _validatePrice(value, l10n.sellingPriceField),
                       ),
                     ),
                   ],
@@ -472,11 +485,15 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
                     controller: _openingStockController,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
-                      labelText: 'Opening stock (${_unit.label})',
-                      helperText: 'Saved as an Opening balance stock movement.',
+                      labelText: l10n.openingStockLabel(
+                        localizedUnit(l10n, _unit),
+                      ),
+                      helperText: l10n.openingStockHelper,
                     ),
-                    validator: (value) =>
-                        _validateNonNegativeInteger(value, 'opening stock'),
+                    validator: (value) => _validateNonNegativeInteger(
+                      value,
+                      l10n.openingStockField,
+                    ),
                   ),
                   const SizedBox(height: 14),
                 ],
@@ -484,23 +501,22 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
                   key: const Key('storage-min-stock'),
                   controller: _minStockController,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Minimum stock / reorder level (optional)',
-                  ),
+                  decoration: InputDecoration(labelText: l10n.minStockLabel),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) return null;
-                    return _validateNonNegativeInteger(value, 'minimum stock');
+                    return _validateNonNegativeInteger(
+                      value,
+                      l10n.minStockField,
+                    );
                   },
                 ),
                 const SizedBox(height: 14),
                 InputDecorator(
                   decoration: InputDecoration(
-                    labelText: 'Preferred bin for new stock',
-                    helperText:
-                        'Stock can be stored in multiple bins; opening stock '
-                        'is assigned to this bin.',
+                    labelText: l10n.preferredBinLabel,
+                    helperText: l10n.preferredBinHelper,
                     errorText: _showLocationError && _selectedLocationId == null
-                        ? 'Choose a bin location'
+                        ? l10n.chooseBinError
                         : null,
                     border: const OutlineInputBorder(),
                   ),
@@ -508,7 +524,7 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
                     children: [
                       Expanded(
                         child: Text(
-                          _selectedLocationPath ?? 'Select a location',
+                          _selectedLocationPath ?? l10n.selectLocation,
                           key: const Key('selected-storage-location'),
                           style: textTheme.bodyMedium,
                         ),
@@ -517,7 +533,7 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
                       OutlinedButton(
                         key: const Key('choose-storage-location'),
                         onPressed: _chooseLocation,
-                        child: const Text('Choose'),
+                        child: Text(l10n.choose),
                       ),
                     ],
                   ),
@@ -528,8 +544,8 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
                   controller: _notesController,
                   textCapitalization: TextCapitalization.sentences,
                   maxLines: 2,
-                  decoration: const InputDecoration(
-                    labelText: 'Notes (optional)',
+                  decoration: InputDecoration(
+                    labelText: l10n.notesOptional,
                     alignLabelWithHint: true,
                   ),
                 ),
@@ -556,14 +572,14 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
                         )
                       : const Icon(Icons.add_a_photo_outlined),
                   label: Text(
-                    _photoBase64 == null ? 'Add photo' : 'Change photo',
+                    _photoBase64 == null ? l10n.addPhoto : l10n.changePhoto,
                   ),
                 ),
                 if (_photoBase64 != null)
                   TextButton.icon(
                     onPressed: () => setState(() => _photoBase64 = null),
                     icon: const Icon(Icons.delete_outline),
-                    label: const Text('Remove photo'),
+                    label: Text(l10n.removePhoto),
                   ),
                 if (_photoError != null) ...[
                   const SizedBox(height: 4),
@@ -578,7 +594,7 @@ class _AddStorageItemSheetState extends State<AddStorageItemSheet> {
                   child: FilledButton.icon(
                     onPressed: _save,
                     icon: const Icon(Icons.check),
-                    label: Text(_isEditing ? 'Save changes' : 'Save item'),
+                    label: Text(_isEditing ? l10n.saveChanges : l10n.saveItem),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 15),
                     ),

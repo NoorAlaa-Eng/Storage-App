@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../storage/data/activity_log_repository.dart';
 import 'data/user_role_repository.dart';
 import 'models/app_user.dart';
@@ -41,13 +42,14 @@ class _UserManagementPageState extends State<UserManagementPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('User roles'),
+        title: Text(l10n.userRolesTitle),
         actions: [
           IconButton(
             key: const Key('add-local-user'),
-            tooltip: 'Add local user',
+            tooltip: l10n.addLocalUser,
             onPressed: _addUser,
             icon: const Icon(Icons.person_add_alt_1),
           ),
@@ -61,7 +63,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  _error ?? 'Could not load users: ${snapshot.error}',
+                  _error ?? l10n.couldNotLoadUsers('${snapshot.error}'),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -74,13 +76,10 @@ class _UserManagementPageState extends State<UserManagementPage> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: [
-              const Card(
+              Card(
                 child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text(
-                    'Local demo users all sign in with password 123. '
-                    'This role setup is for local testing, not production security.',
-                  ),
+                  padding: const EdgeInsets.all(16),
+                  child: Text(l10n.localUsersHint),
                 ),
               ),
               for (final user in users)
@@ -91,8 +90,8 @@ class _UserManagementPageState extends State<UserManagementPage> {
                     subtitle: Text(
                       user.username.toLowerCase() ==
                               widget.currentUsername.toLowerCase()
-                          ? '${user.role.label} · You'
-                          : user.role.label,
+                          ? l10n.userRoleYou(localizedRole(l10n, user.role))
+                          : localizedRole(l10n, user.role),
                     ),
                     trailing: DropdownButton<UserRole>(
                       key: Key('user-role-${user.username.toLowerCase()}'),
@@ -110,7 +109,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
                         for (final role in UserRole.values)
                           DropdownMenuItem(
                             value: role,
-                            child: Text(role.label),
+                            child: Text(localizedRole(l10n, role)),
                           ),
                       ],
                     ),
@@ -137,14 +136,24 @@ class _UserManagementPageState extends State<UserManagementPage> {
       await widget.onRoleChanged(username, role);
       if (!mounted) return;
       await _reload();
-      if (mounted) _showMessage(context, 'Saved $username as ${role.label}.');
+      if (mounted) {
+        _showMessage(
+          context,
+          context.l10n.savedUserRole(
+            username,
+            localizedRole(context.l10n, role),
+          ),
+        );
+      }
     } on UserRolePersistenceException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } on ActivityLogPersistenceException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } on ArgumentError catch (error) {
       if (mounted) {
-        setState(() => _error = error.message?.toString() ?? 'Invalid user.');
+        setState(
+          () => _error = error.message?.toString() ?? context.l10n.invalidUser,
+        );
       }
     }
   }
@@ -177,8 +186,9 @@ class _AddLocalUserDialogState extends State<_AddLocalUserDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
-      title: const Text('Add local user'),
+      title: Text(l10n.addLocalUser),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -187,18 +197,22 @@ class _AddLocalUserDialogState extends State<_AddLocalUserDialog> {
             controller: _usernameController,
             autofocus: true,
             decoration: InputDecoration(
-              labelText: 'Username',
+              labelText: l10n.username,
               errorText: _error,
             ),
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<UserRole>(
             key: const Key('new-local-user-role'),
+            isExpanded: true,
             initialValue: _role,
-            decoration: const InputDecoration(labelText: 'Role'),
+            decoration: InputDecoration(labelText: l10n.roleLabel),
             items: [
               for (final role in UserRole.values)
-                DropdownMenuItem(value: role, child: Text(role.label)),
+                DropdownMenuItem(
+                  value: role,
+                  child: Text(localizedRole(l10n, role)),
+                ),
             ],
             onChanged: (role) {
               if (role != null) setState(() => _role = role);
@@ -209,19 +223,19 @@ class _AddLocalUserDialogState extends State<_AddLocalUserDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           key: const Key('save-local-user'),
           onPressed: () {
             final username = _usernameController.text.trim();
             if (username.isEmpty) {
-              setState(() => _error = 'Username is required.');
+              setState(() => _error = l10n.usernameRequired);
               return;
             }
             Navigator.pop(context, (username: username, role: _role));
           },
-          child: const Text('Save user'),
+          child: Text(l10n.saveUser),
         ),
       ],
     );

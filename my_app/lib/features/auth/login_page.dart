@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../l10n/l10n.dart';
 import 'data/session_repository.dart';
 import 'state/session_controller.dart';
 import 'auth_service.dart';
@@ -48,7 +49,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       if (user == null) {
         setState(() {
           _isSigningIn = false;
-          _loginError = 'That password is not correct.';
+          _loginError = context.l10n.wrongPassword;
         });
         return;
       }
@@ -121,6 +122,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   Widget _buildBrandPanel(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -138,8 +140,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       ),
       child: Stack(
         children: [
-          Positioned(
-            right: -48,
+          PositionedDirectional(
+            end: -48,
             top: -72,
             child: Container(
               width: 190,
@@ -150,8 +152,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               ),
             ),
           ),
-          Positioned(
-            right: 18,
+          PositionedDirectional(
+            end: 18,
             bottom: -96,
             child: Container(
               width: 190,
@@ -180,7 +182,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               ),
               const Spacer(),
               Text(
-                AppConstants.appName.toUpperCase(),
+                l10n.appTitle.toUpperCase(),
                 style: textTheme.labelSmall?.copyWith(
                   color: colors.onPrimary,
                   letterSpacing: 2,
@@ -188,7 +190,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               ),
               const SizedBox(height: 7),
               Text(
-                'Everything in its place.',
+                l10n.appTagline,
                 style: textTheme.headlineSmall?.copyWith(
                   color: colors.onPrimary,
                 ),
@@ -201,18 +203,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   Widget _buildLoginForm(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Welcome back', style: textTheme.headlineMedium),
+        Text(l10n.loginWelcomeBack, style: textTheme.headlineMedium),
         const SizedBox(height: 7),
-        Text(
-          'Sign in to take a look inside your storage.',
-          style: textTheme.bodyLarge,
-        ),
+        Text(l10n.loginSubtitle, style: textTheme.bodyLarge),
         const SizedBox(height: 24),
         Form(
           key: _formKey,
@@ -225,14 +225,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 enabled: !_isSigningIn,
                 textInputAction: TextInputAction.next,
                 autocorrect: false,
-                decoration: const InputDecoration(
-                  labelText: 'Username',
-                  hintText: 'Enter your username',
-                  prefixIcon: Icon(Icons.person_outline),
+                decoration: InputDecoration(
+                  labelText: l10n.username,
+                  hintText: l10n.usernameHint,
+                  prefixIcon: const Icon(Icons.person_outline),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Enter a username';
+                    return l10n.usernameRequired;
                   }
                   return null;
                 },
@@ -251,13 +251,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _signIn(),
                 decoration: InputDecoration(
-                  labelText: 'Password',
-                  hintText: 'Enter your password',
+                  labelText: l10n.password,
+                  hintText: l10n.passwordHint,
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
                     tooltip: _isPasswordVisible
-                        ? 'Hide password'
-                        : 'Show password',
+                        ? l10n.hidePassword
+                        : l10n.showPassword,
                     onPressed: _isSigningIn
                         ? null
                         : () {
@@ -274,7 +274,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Enter a password';
+                    return l10n.passwordRequired;
                   }
                   return null;
                 },
@@ -325,12 +325,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             color: colors.onPrimary,
                           ),
                         )
-                      : const Row(
+                      : Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text('Sign in'),
-                            SizedBox(width: 9),
-                            Icon(Icons.arrow_forward_rounded, size: 19),
+                            Text(l10n.signIn),
+                            const SizedBox(width: 9),
+                            const Icon(Icons.arrow_forward_rounded, size: 19),
                           ],
                         ),
                 ),
@@ -340,7 +340,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         ),
         const SizedBox(height: 18),
         Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: Chip(
             key: const Key('demo-access-hint'),
             avatar: Icon(
@@ -348,7 +348,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               size: 18,
               color: colors.onSecondaryContainer,
             ),
-            label: const Text('Demo access'),
+            label: Text(l10n.demoAccess),
             labelStyle: textTheme.labelMedium?.copyWith(
               color: colors.onSecondaryContainer,
             ),
@@ -359,8 +359,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         ),
         const SizedBox(height: 3),
         Text(
-          'Use any username and password ${AppConstants.demoPassword}. '
-          'You will stay signed in.',
+          l10n.demoHint(AppConstants.demoPassword),
           style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
         ),
       ],

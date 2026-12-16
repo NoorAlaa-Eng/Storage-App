@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../features/auth/models/app_user.dart';
+import '../../l10n/l10n.dart';
 
 class BrandHeader extends StatelessWidget {
   const BrandHeader({
@@ -11,6 +12,7 @@ class BrandHeader extends StatelessWidget {
     required this.onOpenActivity,
     this.onAdd,
     this.onManageUsers,
+    this.onOpenSettings,
   });
 
   final UserRole role;
@@ -18,9 +20,11 @@ class BrandHeader extends StatelessWidget {
   final VoidCallback onLogout;
   final VoidCallback onOpenActivity;
   final VoidCallback? onManageUsers;
+  final VoidCallback? onOpenSettings;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -51,13 +55,13 @@ class BrandHeader extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.only(right: 6),
+          padding: const EdgeInsetsDirectional.only(end: 6),
           child: Chip(
             backgroundColor: colors.surfaceContainerHigh,
             side: BorderSide.none,
             visualDensity: VisualDensity.compact,
             label: Text(
-              role.label,
+              localizedRole(l10n, role),
               style: textTheme.labelMedium?.copyWith(
                 color: colors.onSurfaceVariant,
               ),
@@ -66,19 +70,21 @@ class BrandHeader extends StatelessWidget {
         ),
         if (onAdd != null)
           IconButton(
-            tooltip: 'Add item',
+            tooltip: l10n.addItemTooltip,
             onPressed: onAdd,
             icon: const Icon(Icons.add_circle_outline),
             color: colors.primary,
           ),
         PopupMenuButton<String>(
-          tooltip: 'Account menu',
+          tooltip: l10n.accountMenu,
           onSelected: (value) {
             switch (value) {
               case 'activity':
                 onOpenActivity();
               case 'users':
                 onManageUsers?.call();
+              case 'settings':
+                onOpenSettings?.call();
               case 'logout':
                 onLogout();
             }
@@ -86,32 +92,60 @@ class BrandHeader extends StatelessWidget {
           itemBuilder: (context) => [
             PopupMenuItem(
               value: 'activity',
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(Icons.history),
-                  SizedBox(width: 10),
-                  Text('Activity log'),
+                  const Icon(Icons.history),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      l10n.activityLog,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ],
               ),
             ),
             if (onManageUsers != null)
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'users',
                 child: Row(
                   children: [
-                    Icon(Icons.manage_accounts_outlined),
-                    SizedBox(width: 10),
-                    Text('Manage users'),
+                    const Icon(Icons.manage_accounts_outlined),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        l10n.manageUsers,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ],
                 ),
               ),
-            const PopupMenuItem(
+            if (onOpenSettings != null)
+              PopupMenuItem(
+                value: 'settings',
+                child: Row(
+                  children: [
+                    const Icon(Icons.settings_outlined),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        l10n.settingsTitle,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            PopupMenuItem(
               value: 'logout',
               child: Row(
                 children: [
-                  Icon(Icons.logout),
-                  SizedBox(width: 10),
-                  Text('Log out'),
+                  const Icon(Icons.logout),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(l10n.logOut, overflow: TextOverflow.ellipsis),
+                  ),
                 ],
               ),
             ),

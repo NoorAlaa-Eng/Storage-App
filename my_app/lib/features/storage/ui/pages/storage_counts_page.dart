@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../data/storage_repository.dart';
 import '../../models/stock_count_session.dart';
 import '../../models/storage_location.dart';
@@ -22,6 +23,7 @@ class StorageCountsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final activeLocations = locations.where((location) => location.isActive);
     final locationNames = {
       for (final location in locations)
@@ -32,30 +34,26 @@ class StorageCountsPage extends StatelessWidget {
       key: const Key('stock-counts-list'),
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
       children: [
-        Text('Stock counts', style: textTheme.headlineSmall),
+        Text(l10n.stockCountsTitle, style: textTheme.headlineSmall),
         const SizedBox(height: 6),
-        Text(
-          'Count a warehouse or any location. Confirming a count records '
-          'adjustment movements for the differences.',
-          style: textTheme.bodyMedium,
-        ),
+        Text(l10n.stockCountsSubtitle, style: textTheme.bodyMedium),
         const SizedBox(height: 16),
         if (canManageCounts) ...[
           FilledButton.icon(
             key: const Key('start-stock-count'),
             onPressed: () => _startCount(context, activeLocations.toList()),
             icon: const Icon(Icons.playlist_add_check),
-            label: const Text('Start stock count'),
+            label: Text(l10n.startStockCount),
           ),
           const SizedBox(height: 20),
         ],
-        Text('Count history', style: textTheme.titleLarge),
+        Text(l10n.countHistory, style: textTheme.titleLarge),
         const SizedBox(height: 8),
         if (sessions.isEmpty)
-          const Card(
+          Card(
             child: Padding(
-              padding: EdgeInsets.all(20),
-              child: Text('No stock counts yet. Start a count to begin.'),
+              padding: const EdgeInsets.all(20),
+              child: Text(l10n.noStockCountsYet),
             ),
           )
         else
@@ -69,14 +67,14 @@ class StorageCountsPage extends StatelessWidget {
                 ),
                 title: Text(
                   session.locationId == null
-                      ? 'Entire warehouse'
+                      ? l10n.entireWarehouse
                       : locationNames[session.locationId] ??
-                            'Archived location',
+                            l10n.archivedLocation,
                 ),
                 subtitle: Text(
                   '${session.createdAt.toLocal()} · '
-                  '${session.completedLineCount}/${session.lines.length} counted'
-                  '${session.isCompleted ? ' · Completed' : ' · In progress'}',
+                  '${l10n.countProgress(session.completedLineCount, session.lines.length)}'
+                  ' · ${session.isCompleted ? l10n.countCompleted : l10n.countInProgress}',
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => onOpen(session),
@@ -93,7 +91,7 @@ class StorageCountsPage extends StatelessWidget {
     if (!activeLocations.any(
       (location) => location.level == LocationLevel.bin,
     )) {
-      _showMessage(context, 'Create an active bin location before counting.');
+      _showMessage(context, context.l10n.createActiveBinBeforeCounting);
       return;
     }
     const allLocationsChoice = '__all_locations__';
@@ -135,6 +133,7 @@ class _StartCountDialogState extends State<_StartCountDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final sortedLocations = widget.locations.toList()
       ..sort(
         (left, right) => locationPath(
@@ -143,16 +142,16 @@ class _StartCountDialogState extends State<_StartCountDialog> {
         ).compareTo(locationPath(right, widget.locations)),
       );
     return AlertDialog(
-      title: const Text('Start stock count'),
+      title: Text(l10n.startStockCount),
       content: DropdownButtonFormField<String>(
         key: const Key('stock-count-scope'),
         isExpanded: true,
         initialValue: _selected,
-        decoration: const InputDecoration(labelText: 'Count scope'),
+        decoration: InputDecoration(labelText: l10n.countScope),
         items: [
-          const DropdownMenuItem(
+          DropdownMenuItem(
             value: '__all_locations__',
-            child: Text('Entire warehouse'),
+            child: Text(l10n.entireWarehouse),
           ),
           for (final location in sortedLocations)
             DropdownMenuItem(
@@ -171,12 +170,12 @@ class _StartCountDialogState extends State<_StartCountDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           key: const Key('confirm-start-stock-count'),
           onPressed: () => Navigator.pop(context, _selected),
-          child: const Text('Start'),
+          child: Text(l10n.startAction),
         ),
       ],
     );

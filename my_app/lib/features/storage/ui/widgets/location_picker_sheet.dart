@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../models/storage_location.dart';
 
 Future<StorageLocation?> showLocationPicker(
@@ -105,6 +106,7 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final query = _searchController.text.trim().toLowerCase();
@@ -128,7 +130,10 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-              child: Text('Choose a bin location', style: textTheme.titleLarge),
+              child: Text(
+                l10n.locationPickerTitle,
+                style: textTheme.titleLarge,
+              ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -137,13 +142,13 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
                 controller: _searchController,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  labelText: 'Search locations',
-                  hintText: 'Search any part of the location path',
+                  labelText: l10n.searchLocations,
+                  hintText: l10n.searchLocationsHint,
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: query.isEmpty
                       ? null
                       : IconButton(
-                          tooltip: 'Clear location search',
+                          tooltip: l10n.clearLocationSearch,
                           onPressed: () {
                             _searchController.clear();
                             setState(() {});
@@ -158,7 +163,7 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
               child: query.isEmpty
                   ? _buildDrillDown(colors, textTheme)
                   : searchResults.isEmpty
-                  ? const Center(child: Text('No matching bin locations.'))
+                  ? Center(child: Text(l10n.noMatchingBins))
                   : ListView(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       children: [
@@ -189,7 +194,9 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
                     key: const Key('location-picker-confirm'),
                     onPressed: () => Navigator.pop(context, selectedBin),
                     child: Text(
-                      'Use ${_paths[selectedBin.id] ?? selectedBin.name}',
+                      l10n.useLocation(
+                        _paths[selectedBin.id] ?? selectedBin.name,
+                      ),
                     ),
                   ),
                 ),
@@ -212,11 +219,12 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 2),
           child: DropdownButtonFormField<String>(
             key: ValueKey('location-level-${level.name}'),
+            isExpanded: true,
             initialValue: options.any((item) => item.id == selectedId)
                 ? selectedId
                 : null,
             decoration: InputDecoration(
-              labelText: level.label,
+              labelText: localizedLocationLevel(context.l10n, level),
               prefixIcon: Icon(_iconFor(level), color: colors.primary),
             ),
             items: options
@@ -239,7 +247,7 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            'Create a warehouse and its zones, aisles, shelves, and bins first.',
+            context.l10n.noLocationsHint,
             textAlign: TextAlign.center,
             style: textTheme.bodyMedium,
           ),

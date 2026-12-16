@@ -21,6 +21,10 @@ import '../../models/storage_location.dart';
 import '../../state/storage_controller.dart';
 import '../../state/party_controller.dart';
 import '../../services/local_alert_service.dart';
+import '../../../settings/models/app_settings.dart';
+import '../../../settings/state/settings_controller.dart';
+import '../../../settings/ui/settings_page.dart';
+import '../../../../l10n/l10n.dart';
 import '../widgets/add_storage_item_sheet.dart';
 import '../widgets/location_picker_sheet.dart';
 import '../widgets/stock_quantity_dialog.dart';
@@ -62,13 +66,22 @@ class _StorageHomePageState extends ConsumerState<StorageHomePage> {
     return false;
   }
 
+  void _selectTab(int index) {
+    if (!_showAddButton) setState(() => _showAddButton = true);
+    ref.read(storageControllerProvider.notifier).selectTab(index);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final ref = this.ref;
     final user =
         ref.watch(sessionControllerProvider).asData?.value ??
         const AppUser(username: 'Local user', role: UserRole.viewer);
     final role = user.role;
+    final appSettings =
+        ref.watch(settingsControllerProvider).asData?.value ??
+        AppSettings.defaults;
     ref.listen(storageControllerProvider, (previous, next) {
       final currentState = next.asData?.value;
       if (currentState != null) {
@@ -77,8 +90,8 @@ class _StorageHomePageState extends ConsumerState<StorageHomePage> {
     });
     final storageState = ref.watch(storageControllerProvider);
     return storageState.when(
-      data: (state) => Scaffold(
-        body: NotificationListener<ScrollNotification>(
+      data: (state) {
+        final pageBody = NotificationListener<ScrollNotification>(
           onNotification: _handleScroll,
           child: SafeArea(
             child: AnimatedSwitcher(
@@ -109,12 +122,14 @@ class _StorageHomePageState extends ConsumerState<StorageHomePage> {
                   items: state.items,
                   movements: state.movements,
                   batchBalances: state.batchBalances,
+                  expiryWarningDays: appSettings.expiryWarningDays,
                   role: role,
                   onAdd: role.canManageInventory
                       ? () => unawaited(_openItemForm(context, ref))
                       : null,
                   onLogout: () => unawaited(_logOut(context, ref)),
                   onOpenActivity: () => _openActivityLog(context, ref),
+                  onOpenSettings: () => _openSettings(context),
                   onManageUsers: role.canManageUsers
                       ? () => _openUserManagement(context, ref)
                       : null,
@@ -179,6 +194,7 @@ class _StorageHomePageState extends ConsumerState<StorageHomePage> {
                       : null,
                   onLogout: () => unawaited(_logOut(context, ref)),
                   onOpenActivity: () => _openActivityLog(context, ref),
+                  onOpenSettings: () => _openSettings(context),
                   onManageUsers: role.canManageUsers
                       ? () => _openUserManagement(context, ref)
                       : null,
@@ -267,71 +283,78 @@ class _StorageHomePageState extends ConsumerState<StorageHomePage> {
               },
             ),
           ),
-        ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: state.selectedTabIndex,
-          onDestinationSelected: (index) {
-            if (!_showAddButton) setState(() => _showAddButton = true);
-            ref.read(storageControllerProvider.notifier).selectTab(index);
-          },
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.dashboard_outlined),
-              selectedIcon: Icon(Icons.dashboard),
-              label: 'Overview',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.inventory_2_outlined),
-              selectedIcon: Icon(Icons.inventory_2),
-              label: 'Storage',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.warehouse_outlined),
-              selectedIcon: Icon(Icons.warehouse),
-              label: 'Locations',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.swap_horiz),
-              selectedIcon: Icon(Icons.swap_horiz),
-              label: 'Movements',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.fact_check_outlined),
-              selectedIcon: Icon(Icons.fact_check),
-              label: 'Counts',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.assessment_outlined),
-              selectedIcon: Icon(Icons.assessment),
-              label: 'Reports',
-            ),
-          ],
-        ),
-        floatingActionButton:
-            state.selectedTabIndex >= 2 || !role.canManageInventory
-            ? null
-            : AnimatedSlide(
-                key: const Key('add-fab-visibility'),
-                offset: _showAddButton ? Offset.zero : const Offset(0, 2),
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOut,
-                child: AnimatedOpacity(
-                  opacity: _showAddButton ? 1 : 0,
-                  duration: const Duration(milliseconds: 180),
-                  child: ExcludeSemantics(
-                    excluding: !_showAddButton,
-                    child: IgnorePointer(
-                      ignoring: !_showAddButton,
-                      child: FloatingActionButton.extended(
-                        onPressed: () => unawaited(_openItemForm(context, ref)),
-                        icon: const Icon(Icons.add),
-                        label: const Text('Add item'),
+        );
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final useRail = constraints.maxWidth >= 900;
+            final navItems = _navigationItems(l10n);
+            return Scaffold(
+              body: useRail
+                  ? Row(
+                      children: [
+                        SafeArea(
+                          child: NavigationRail(
+                            selectedIndex: state.selectedTabIndex,
+                            onDestinationSelected: _selectTab,
+                            labelType: NavigationRailLabelType.all,
+                            destinations: [
+                              for (final item in navItems)
+                                NavigationRailDestination(
+                                  icon: Icon(item.icon),
+                                  selectedIcon: Icon(item.selectedIcon),
+                                  label: Text(item.label),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const VerticalDivider(width: 1),
+                        Expanded(child: pageBody),
+                      ],
+                    )
+                  : pageBody,
+              bottomNavigationBar: useRail
+                  ? null
+                  : NavigationBar(
+                      selectedIndex: state.selectedTabIndex,
+                      onDestinationSelected: _selectTab,
+                      destinations: [
+                        for (final item in navItems)
+                          NavigationDestination(
+                            icon: Icon(item.icon),
+                            selectedIcon: Icon(item.selectedIcon),
+                            label: item.label,
+                          ),
+                      ],
+                    ),
+              floatingActionButton:
+                  state.selectedTabIndex >= 2 || !role.canManageInventory
+                  ? null
+                  : AnimatedSlide(
+                      key: const Key('add-fab-visibility'),
+                      offset: _showAddButton ? Offset.zero : const Offset(0, 2),
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOut,
+                      child: AnimatedOpacity(
+                        opacity: _showAddButton ? 1 : 0,
+                        duration: const Duration(milliseconds: 180),
+                        child: ExcludeSemantics(
+                          excluding: !_showAddButton,
+                          child: IgnorePointer(
+                            ignoring: !_showAddButton,
+                            child: FloatingActionButton.extended(
+                              onPressed: () =>
+                                  unawaited(_openItemForm(context, ref)),
+                              icon: const Icon(Icons.add),
+                              label: Text(l10n.addItemTooltip),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              ),
-      ),
+            );
+          },
+        );
+      },
       loading: () =>
           const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (error, stackTrace) => _StorageLoadError(
@@ -342,21 +365,70 @@ class _StorageHomePageState extends ConsumerState<StorageHomePage> {
   }
 }
 
+List<_HomeNavItem> _navigationItems(AppLocalizations l10n) => [
+  _HomeNavItem(
+    icon: Icons.dashboard_outlined,
+    selectedIcon: Icons.dashboard,
+    label: l10n.navOverview,
+  ),
+  _HomeNavItem(
+    icon: Icons.inventory_2_outlined,
+    selectedIcon: Icons.inventory_2,
+    label: l10n.navStorage,
+  ),
+  _HomeNavItem(
+    icon: Icons.warehouse_outlined,
+    selectedIcon: Icons.warehouse,
+    label: l10n.navLocations,
+  ),
+  _HomeNavItem(
+    icon: Icons.swap_horiz,
+    selectedIcon: Icons.swap_horiz,
+    label: l10n.navMovements,
+  ),
+  _HomeNavItem(
+    icon: Icons.fact_check_outlined,
+    selectedIcon: Icons.fact_check,
+    label: l10n.navCounts,
+  ),
+  _HomeNavItem(
+    icon: Icons.assessment_outlined,
+    selectedIcon: Icons.assessment,
+    label: l10n.navReports,
+  ),
+];
+
+class _HomeNavItem {
+  const _HomeNavItem({
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+  });
+
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+}
+
 Future<void> _syncDashboardAlerts(
   BuildContext context,
   WidgetRef ref,
   StorageState state,
 ) async {
   try {
+    final expiryWarningDays =
+        ref.read(settingsControllerProvider).asData?.value.expiryWarningDays ??
+        AppSettings.defaults.expiryWarningDays;
     await ref
         .read(localAlertServiceProvider)
-        .syncDashboardAlerts(items: state.items, batches: state.batchBalances);
+        .syncDashboardAlerts(
+          items: state.items,
+          batches: state.batchBalances,
+          expiringSoonDays: expiryWarningDays,
+        );
   } on PlatformException catch (error) {
     if (context.mounted) {
-      _showMessage(
-        context,
-        error.message ?? 'Could not show a local inventory alert.',
-      );
+      _showMessage(context, error.message ?? context.l10n.alertErrorFallback);
     }
   }
 }
@@ -411,9 +483,12 @@ Future<void> _openItemForm(
           ?.role
           .canManageInventory ??
       false)) {
-    _showMessage(context, 'Your role cannot edit inventory items.');
+    _showMessage(context, context.l10n.roleCannotEditInventory);
     return;
   }
+  final settings =
+      ref.read(settingsControllerProvider).asData?.value ??
+      AppSettings.defaults;
   final result = await showModalBottomSheet<StorageItemFormResult>(
     context: context,
     isScrollControlled: true,
@@ -422,6 +497,8 @@ Future<void> _openItemForm(
     builder: (context) => AddStorageItemSheet(
       initialItem: existingItem,
       initialBarcode: initialBarcode,
+      defaultUnit: settings.defaultUnit,
+      defaultMinStock: settings.lowStockThreshold,
       onScanBarcode: () => scanOrEnterBarcode(context),
       locations: ref.read(storageControllerProvider).requireValue.locations,
     ),
@@ -460,8 +537,8 @@ Future<void> _openItemForm(
   _showMessage(
     context,
     existingItem == null
-        ? '${item.name} added to storage'
-        : '${item.name} updated',
+        ? context.l10n.itemAddedToStorage(item.name)
+        : context.l10n.itemUpdated(item.name),
   );
 }
 
@@ -480,30 +557,24 @@ Future<void> _scanAndLookupBarcode(BuildContext context, WidgetRef ref) async {
       .toList();
 
   if (matches.length > 1) {
-    _showMessage(
-      context,
-      'More than one item matches this barcode. Check the item barcodes.',
-    );
+    _showMessage(context, context.l10n.barcodeMultipleMatches);
     return;
   }
   if (matches.isEmpty) {
     final createItem = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Unknown barcode'),
-        content: Text(
-          'No item matches "$code". Would you like to create one with this '
-          'barcode?',
-        ),
+        title: Text(context.l10n.unknownBarcode),
+        content: Text(context.l10n.unknownBarcodePrompt(code)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             key: const Key('create-item-from-barcode'),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Create item'),
+            child: Text(context.l10n.createItem),
           ),
         ],
       ),
@@ -519,21 +590,19 @@ Future<void> _scanAndLookupBarcode(BuildContext context, WidgetRef ref) async {
     context: context,
     builder: (context) => AlertDialog(
       title: Text(item.name),
-      content: Text(
-        'Barcode found for ${item.sku}. Choose what you want to do.',
-      ),
+      content: Text(context.l10n.barcodeFoundPrompt(item.sku)),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, 'view'),
-          child: const Text('View item'),
+          child: Text(context.l10n.viewItem),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, 'in'),
-          child: const Text('Receive'),
+          child: Text(context.l10n.receive),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, 'out'),
-          child: const Text('Issue'),
+          child: Text(context.l10n.issue),
         ),
       ],
     ),
@@ -611,7 +680,7 @@ Future<void> _openMovementForm(
           ?.role
           .canRecordMovements ??
       false)) {
-    _showMessage(context, 'Your role cannot record stock movements.');
+    _showMessage(context, context.l10n.roleCannotRecordMovements);
     return;
   }
   final List<StorageParty> parties;
@@ -638,7 +707,9 @@ Future<void> _openMovementForm(
           await ref
               .read(storageControllerProvider.notifier)
               .recordMovement(movement);
-          if (context.mounted) _showMessage(context, 'Movement recorded.');
+          if (context.mounted) {
+            _showMessage(context, context.l10n.movementRecorded);
+          }
         },
       ),
     ),
@@ -653,7 +724,7 @@ Future<void> _openPartyManagement(BuildContext context, WidgetRef ref) async {
           ?.role
           .canManageContacts ??
       false)) {
-    _showMessage(context, 'Your role cannot manage supplier/customer records.');
+    _showMessage(context, context.l10n.roleCannotManageContacts);
     return;
   }
   await Navigator.of(context).push<void>(
@@ -673,7 +744,7 @@ void _openActivityLog(BuildContext context, WidgetRef ref) {
 Future<void> _openUserManagement(BuildContext context, WidgetRef ref) async {
   final user = ref.read(sessionControllerProvider).asData?.value;
   if (user?.role.canManageUsers != true) {
-    _showMessage(context, 'Only an admin can manage user roles.');
+    _showMessage(context, context.l10n.onlyAdminCanManageRoles);
     return;
   }
   final repository = ref.read(userRoleRepositoryProvider);
@@ -707,14 +778,24 @@ Future<void> _openUserManagement(BuildContext context, WidgetRef ref) async {
 
 void _openExpiryTracking(BuildContext context, WidgetRef ref) {
   final state = ref.read(storageControllerProvider).requireValue;
+  final settings =
+      ref.read(settingsControllerProvider).asData?.value ??
+      AppSettings.defaults;
   Navigator.of(context).push<void>(
     MaterialPageRoute<void>(
       builder: (context) => ExpiryTrackingPage(
         batches: state.batchBalances,
         items: state.items,
         locations: state.locations,
+        expiringSoonDays: settings.expiryWarningDays,
       ),
     ),
+  );
+}
+
+void _openSettings(BuildContext context) {
+  Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(builder: (context) => const SettingsPage()),
   );
 }
 
@@ -738,7 +819,7 @@ Future<void> _addStockToLocation(
           ?.role
           .canRecordMovements ??
       false)) {
-    _showMessage(context, 'Your role cannot change stock.');
+    _showMessage(context, context.l10n.roleCannotChangeStock);
     return;
   }
   final locations = ref.read(storageControllerProvider).requireValue.locations;
@@ -785,7 +866,7 @@ Future<void> _changeQuantity(
           ?.role
           .canRecordMovements ??
       false)) {
-    _showMessage(context, 'Your role cannot change stock.');
+    _showMessage(context, context.l10n.roleCannotChangeStock);
     return;
   }
   try {
@@ -820,7 +901,7 @@ Future<void> _addLocation(
           ?.role
           .canManageLocations ??
       false)) {
-    _showMessage(context, 'Your role cannot manage locations.');
+    _showMessage(context, context.l10n.roleCannotManageLocations);
     return;
   }
   try {
@@ -831,7 +912,10 @@ Future<void> _addLocation(
     if (context.mounted) _showMessage(context, error.message);
   } on ArgumentError catch (error) {
     if (context.mounted) {
-      _showMessage(context, error.message?.toString() ?? 'Invalid location.');
+      _showMessage(
+        context,
+        error.message?.toString() ?? context.l10n.invalidLocation,
+      );
     }
   }
 }
@@ -848,7 +932,7 @@ Future<void> _updateLocation(
           ?.role
           .canManageLocations ??
       false)) {
-    _showMessage(context, 'Your role cannot manage locations.');
+    _showMessage(context, context.l10n.roleCannotManageLocations);
     return;
   }
   try {
@@ -859,7 +943,10 @@ Future<void> _updateLocation(
     if (context.mounted) _showMessage(context, error.message);
   } on ArgumentError catch (error) {
     if (context.mounted) {
-      _showMessage(context, error.message?.toString() ?? 'Invalid location.');
+      _showMessage(
+        context,
+        error.message?.toString() ?? context.l10n.invalidLocation,
+      );
     }
   }
 }
@@ -876,7 +963,7 @@ Future<void> _archiveLocation(
           ?.role
           .canManageLocations ??
       false)) {
-    _showMessage(context, 'Your role cannot manage locations.');
+    _showMessage(context, context.l10n.roleCannotManageLocations);
     return;
   }
   try {
@@ -902,7 +989,7 @@ Future<void> _restoreLocation(
           ?.role
           .canManageLocations ??
       false)) {
-    _showMessage(context, 'Your role cannot manage locations.');
+    _showMessage(context, context.l10n.roleCannotManageLocations);
     return;
   }
   try {
@@ -926,7 +1013,7 @@ Future<void> _deleteItem(
           ?.role
           .canManageInventory ??
       false)) {
-    _showMessage(context, 'Your role cannot archive inventory items.');
+    _showMessage(context, context.l10n.roleCannotArchiveItems);
     return;
   }
   late final StorageItem deletedItem;
@@ -945,9 +1032,9 @@ Future<void> _deleteItem(
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        content: Text('${deletedItem.name} deleted'),
+        content: Text(context.l10n.itemDeleted(deletedItem.name)),
         action: SnackBarAction(
-          label: 'Undo',
+          label: context.l10n.undo,
           onPressed: () => unawaited(_restoreItem(context, ref, deletedItem)),
         ),
       ),
@@ -966,7 +1053,9 @@ Future<void> _restoreItem(
     return;
   }
 
-  if (context.mounted) _showMessage(context, '${item.name} restored');
+  if (context.mounted) {
+    _showMessage(context, context.l10n.itemRestored(item.name));
+  }
 }
 
 Future<void> _logOut(BuildContext context, WidgetRef ref) async {
@@ -1006,11 +1095,10 @@ class _StorageLoadError extends StatelessWidget {
                 color: Theme.of(context).colorScheme.error,
               ),
               const SizedBox(height: 12),
-              Text('Could not load your storage.', style: textTheme.titleLarge),
+              Text(context.l10n.storageLoadError, style: textTheme.titleLarge),
               const SizedBox(height: 8),
               Text(
-                'Your items could not be opened. Check your storage and '
-                'try again.',
+                context.l10n.storageLoadErrorBody,
                 textAlign: TextAlign.center,
                 style: textTheme.bodySmall,
               ),
@@ -1025,7 +1113,7 @@ class _StorageLoadError extends StatelessWidget {
               const SizedBox(height: 16),
               OutlinedButton(
                 onPressed: onRetry,
-                child: const Text('Try again'),
+                child: Text(context.l10n.tryAgain),
               ),
             ],
           ),

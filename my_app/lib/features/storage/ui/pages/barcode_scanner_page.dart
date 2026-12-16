@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../../../../l10n/l10n.dart';
+
 bool supportsBarcodeCamera({
   required TargetPlatform platform,
   required bool isWeb,
@@ -39,13 +41,14 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Scan item barcode'),
+        title: Text(l10n.scanItemBarcode),
         actions: [
           IconButton(
-            tooltip: 'Enter barcode manually',
+            tooltip: l10n.enterBarcodeManually,
             icon: const Icon(Icons.keyboard_alt_outlined),
             onPressed: () async {
               final code = await _showManualBarcodeEntry(context);
@@ -74,8 +77,7 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Camera is unavailable. You can enter the barcode '
-                      'instead.',
+                      l10n.cameraUnavailableMessage,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
@@ -88,7 +90,7 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage> {
                         }
                       },
                       icon: const Icon(Icons.keyboard_alt_outlined),
-                      label: const Text('Enter barcode'),
+                      label: Text(l10n.enterBarcode),
                     ),
                   ],
                 ),
@@ -120,7 +122,7 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage> {
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Text(
-                    'Place the barcode inside the frame.',
+                    l10n.placeBarcodeInFrame,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: colors.onInverseSurface,
@@ -166,15 +168,16 @@ class _ManualBarcodeDialogState extends State<_ManualBarcodeDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
-      title: const Text('Enter barcode'),
+      title: Text(l10n.enterBarcode),
       content: TextField(
         key: const Key('manual-barcode-field'),
         controller: _controller,
         autofocus: true,
         textInputAction: TextInputAction.done,
         decoration: InputDecoration(
-          labelText: 'Barcode or SKU',
+          labelText: l10n.barcodeOrSku,
           errorText: _errorText,
         ),
         onSubmitted: (_) => _submit(),
@@ -182,12 +185,12 @@ class _ManualBarcodeDialogState extends State<_ManualBarcodeDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           key: const Key('manual-barcode-submit'),
           onPressed: _submit,
-          child: const Text('Continue'),
+          child: Text(l10n.continueLabel),
         ),
       ],
     );
@@ -196,7 +199,7 @@ class _ManualBarcodeDialogState extends State<_ManualBarcodeDialog> {
   void _submit() {
     final value = _controller.text.trim();
     if (value.isEmpty) {
-      setState(() => _errorText = 'Enter a barcode or SKU.');
+      setState(() => _errorText = context.l10n.enterBarcodeOrSku);
       return;
     }
     Navigator.of(context).pop(value);

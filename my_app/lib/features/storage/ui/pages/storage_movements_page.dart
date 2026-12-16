@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../models/stock_movement.dart';
 import '../../models/storage_item.dart';
 import '../../models/storage_location.dart';
@@ -47,12 +48,13 @@ class _StorageMovementsPageState extends State<StorageMovementsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     final activeFilters = [
-      if (_type != null) _type!.label,
-      if (_itemId != null) 'Item',
-      if (_locationId != null) 'Location',
-      if (_dateRange != null) 'Date',
+      if (_type != null) localizedMovementType(l10n, _type!),
+      if (_itemId != null) l10n.itemLabel,
+      if (_locationId != null) l10n.locationLabel,
+      if (_dateRange != null) l10n.dateLabel,
     ];
     final filteredMovements = _filteredMovements();
     final itemById = {for (final item in widget.items) item.id: item};
@@ -67,12 +69,9 @@ class _StorageMovementsPageState extends State<StorageMovementsPage> {
         key: const Key('movements-list'),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          Text('Stock movements', style: textTheme.headlineMedium),
+          Text(l10n.stockMovementsTitle, style: textTheme.headlineMedium),
           const SizedBox(height: 6),
-          Text(
-            'Record every stock change and review its history.',
-            style: textTheme.bodyMedium,
-          ),
+          Text(l10n.stockMovementsSubtitle, style: textTheme.bodyMedium),
           const SizedBox(height: 18),
           Wrap(
             spacing: 8,
@@ -80,25 +79,25 @@ class _StorageMovementsPageState extends State<StorageMovementsPage> {
             children: [
               if (widget.canRecordMovements) ...[
                 _ActionButton(
-                  label: 'Receive',
+                  label: l10n.receive,
                   icon: Icons.call_received_outlined,
                   onPressed: () =>
                       widget.onAddMovement(StockMovementType.inStock),
                 ),
                 _ActionButton(
-                  label: 'Issue',
+                  label: l10n.issue,
                   icon: Icons.call_made_outlined,
                   onPressed: () =>
                       widget.onAddMovement(StockMovementType.outStock),
                 ),
                 _ActionButton(
-                  label: 'Transfer',
+                  label: l10n.transfer,
                   icon: Icons.swap_horiz,
                   onPressed: () =>
                       widget.onAddMovement(StockMovementType.transfer),
                 ),
                 _ActionButton(
-                  label: 'Adjustment',
+                  label: l10n.adjustmentLabel,
                   icon: Icons.tune,
                   onPressed: () =>
                       widget.onAddMovement(StockMovementType.adjustment),
@@ -106,18 +105,18 @@ class _StorageMovementsPageState extends State<StorageMovementsPage> {
               ],
               if (widget.canScanItems)
                 _ActionButton(
-                  label: 'Scan barcode',
+                  label: l10n.scanBarcode,
                   icon: Icons.qr_code_scanner,
                   onPressed: widget.onScanBarcode,
                 ),
               if (widget.canManageContacts)
                 _ActionButton(
-                  label: 'Suppliers & customers',
+                  label: l10n.suppliersCustomers,
                   icon: Icons.people_outline,
                   onPressed: widget.onManageParties,
                 ),
               _ActionButton(
-                label: 'Expiry & batches',
+                label: l10n.expiryTitle,
                 icon: Icons.event_outlined,
                 onPressed: widget.onOpenExpiry,
               ),
@@ -129,34 +128,34 @@ class _StorageMovementsPageState extends State<StorageMovementsPage> {
               key: const Key('movement-filter-panel'),
               title: Text(
                 activeFilters.isEmpty
-                    ? 'Filters'
-                    : 'Filters · ${activeFilters.join(', ')}',
+                    ? l10n.filtersTitle
+                    : l10n.filtersActive(activeFilters.join(', ')),
               ),
               leading: const Icon(Icons.filter_list),
               childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               children: [
                 _MovementFilterDropdown<StockMovementType?>(
-                  label: 'Movement type',
+                  label: l10n.filterMovementType,
                   value: _type,
                   values: [
-                    const _FilterOption<StockMovementType?>(
-                      label: 'All types',
+                    _FilterOption<StockMovementType?>(
+                      label: l10n.allTypes,
                       value: null,
                     ),
                     for (final type in StockMovementType.values)
-                      _FilterOption(value: type, label: type.label),
+                      _FilterOption(
+                        value: type,
+                        label: localizedMovementType(l10n, type),
+                      ),
                   ],
                   onChanged: (value) => setState(() => _type = value),
                 ),
                 const SizedBox(height: 8),
                 _MovementFilterDropdown<String?>(
-                  label: 'Item',
+                  label: l10n.itemLabel,
                   value: _itemId,
                   values: [
-                    const _FilterOption<String?>(
-                      label: 'All items',
-                      value: null,
-                    ),
+                    _FilterOption<String?>(label: l10n.allItems, value: null),
                     for (final item in widget.items)
                       _FilterOption(value: item.id, label: item.name),
                   ],
@@ -164,11 +163,11 @@ class _StorageMovementsPageState extends State<StorageMovementsPage> {
                 ),
                 const SizedBox(height: 8),
                 _MovementFilterDropdown<String?>(
-                  label: 'Location',
+                  label: l10n.locationLabel,
                   value: _locationId,
                   values: [
-                    const _FilterOption<String?>(
-                      label: 'All locations',
+                    _FilterOption<String?>(
+                      label: l10n.allLocations,
                       value: null,
                     ),
                     for (final location in widget.locations.where(
@@ -178,7 +177,7 @@ class _StorageMovementsPageState extends State<StorageMovementsPage> {
                         value: location.id,
                         label:
                             '${locationPath(location, widget.locations)}'
-                            '${location.isActive ? '' : ' (archived)'}',
+                            '${location.isActive ? '' : l10n.archivedSuffix}',
                       ),
                   ],
                   onChanged: (value) => setState(() => _locationId = value),
@@ -194,7 +193,7 @@ class _StorageMovementsPageState extends State<StorageMovementsPage> {
                       icon: const Icon(Icons.date_range_outlined),
                       label: Text(
                         _dateRange == null
-                            ? 'Date range'
+                            ? l10n.dateRange
                             : '${_formatDate(_dateRange!.start)} – '
                                   '${_formatDate(_dateRange!.end)}',
                       ),
@@ -207,7 +206,7 @@ class _StorageMovementsPageState extends State<StorageMovementsPage> {
                           _locationId = null;
                           _dateRange = null;
                         }),
-                        child: const Text('Clear filters'),
+                        child: Text(l10n.clearFilters),
                       ),
                   ],
                 ),
@@ -217,9 +216,11 @@ class _StorageMovementsPageState extends State<StorageMovementsPage> {
           const SizedBox(height: 16),
           Row(
             children: [
-              Expanded(child: Text('History', style: textTheme.titleLarge)),
+              Expanded(
+                child: Text(l10n.historyHeading, style: textTheme.titleLarge),
+              ),
               IconButton(
-                tooltip: 'Refresh movements',
+                tooltip: l10n.refreshMovements,
                 onPressed: widget.onRefresh,
                 icon: const Icon(Icons.refresh),
               ),
@@ -239,17 +240,16 @@ class _StorageMovementsPageState extends State<StorageMovementsPage> {
                     const SizedBox(height: 10),
                     Text(
                       widget.movements.isEmpty
-                          ? 'No stock movements yet'
-                          : 'No movements match these filters',
+                          ? l10n.noStockMovementsYet
+                          : l10n.noMovementsMatchFilters,
                       style: textTheme.titleMedium,
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 4),
                     Text(
                       widget.movements.isEmpty
-                          ? 'Receive, issue, transfer, or adjust stock to '
-                                'build your history.'
-                          : 'Try changing or clearing the filters.',
+                          ? l10n.noStockMovementsBody
+                          : l10n.noMovementsMatchBody,
                       style: textTheme.bodySmall,
                       textAlign: TextAlign.center,
                     ),
@@ -262,7 +262,7 @@ class _StorageMovementsPageState extends State<StorageMovementsPage> {
               StockMovementListTile(
                 key: ValueKey('movement-${movement.id}'),
                 movement: movement,
-                itemName: itemById[movement.itemId]?.name ?? 'Archived item',
+                itemName: itemById[movement.itemId]?.name ?? l10n.archivedItem,
                 locationPaths: locationPaths,
                 onTap: itemById[movement.itemId] == null
                     ? null

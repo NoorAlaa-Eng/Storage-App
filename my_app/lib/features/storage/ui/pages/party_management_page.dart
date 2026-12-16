@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../data/party_repository.dart';
 import '../../models/storage_party.dart';
 import '../../state/party_controller.dart';
@@ -19,13 +20,15 @@ class _PartyManagementPageState extends ConsumerState<PartyManagementPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final parties = ref.watch(partyControllerProvider);
+    final typeLabel = localizedPartyType(l10n, _type).toLowerCase();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Suppliers & customers'),
+        title: Text(l10n.suppliersCustomers),
         actions: [
           IconButton(
-            tooltip: 'Add ${_type.label.toLowerCase()}',
+            tooltip: l10n.addParty(typeLabel),
             onPressed: () => _editParty(),
             icon: const Icon(Icons.person_add_alt_1_outlined),
           ),
@@ -43,16 +46,16 @@ class _PartyManagementPageState extends ConsumerState<PartyManagementPage> {
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
             children: [
               SegmentedButton<StoragePartyType>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: StoragePartyType.supplier,
-                    label: Text('Suppliers'),
-                    icon: Icon(Icons.local_shipping_outlined),
+                    label: Text(l10n.suppliersPlural),
+                    icon: const Icon(Icons.local_shipping_outlined),
                   ),
                   ButtonSegment(
                     value: StoragePartyType.customer,
-                    label: Text('Customers'),
-                    icon: Icon(Icons.people_outline),
+                    label: Text(l10n.customersPlural),
+                    icon: const Icon(Icons.people_outline),
                   ),
                 ],
                 selected: {_type},
@@ -61,9 +64,9 @@ class _PartyManagementPageState extends ConsumerState<PartyManagementPage> {
               ),
               const SizedBox(height: 16),
               SegmentedButton<bool>(
-                segments: const [
-                  ButtonSegment(value: false, label: Text('Active')),
-                  ButtonSegment(value: true, label: Text('Archived')),
+                segments: [
+                  ButtonSegment(value: false, label: Text(l10n.activeFilter)),
+                  ButtonSegment(value: true, label: Text(l10n.archivedFilter)),
                 ],
                 selected: {_showArchived},
                 onSelectionChanged: (selection) =>
@@ -86,13 +89,13 @@ class _PartyManagementPageState extends ConsumerState<PartyManagementPage> {
                         const SizedBox(height: 10),
                         Text(
                           _showArchived
-                              ? 'No archived ${_type.label.toLowerCase()}s'
-                              : 'No ${_type.label.toLowerCase()}s yet',
+                              ? l10n.noArchivedParty(typeLabel)
+                              : l10n.noPartyYet(typeLabel),
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 6),
-                        const Text(
-                          'Add a contact to attach it to stock movements.',
+                        Text(
+                          l10n.partyAddContactHint,
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -117,19 +120,19 @@ class _PartyManagementPageState extends ConsumerState<PartyManagementPage> {
                         spacing: 4,
                         children: [
                           IconButton(
-                            tooltip: 'Edit ${party.name}',
+                            tooltip: l10n.editPartyTooltip(party.name),
                             onPressed: () => _editParty(party),
                             icon: const Icon(Icons.edit_outlined),
                           ),
                           if (_showArchived)
                             IconButton(
-                              tooltip: 'Restore ${party.name}',
+                              tooltip: l10n.restorePartyTooltip(party.name),
                               onPressed: () => _restoreParty(party),
                               icon: const Icon(Icons.unarchive_outlined),
                             )
                           else
                             IconButton(
-                              tooltip: 'Archive ${party.name}',
+                              tooltip: l10n.archivePartyTooltip(party.name),
                               onPressed: () => _archiveParty(party),
                               icon: const Icon(Icons.archive_outlined),
                             ),
@@ -149,11 +152,11 @@ class _PartyManagementPageState extends ConsumerState<PartyManagementPage> {
               children: [
                 const Icon(Icons.error_outline, size: 44),
                 const SizedBox(height: 12),
-                const Text('Could not load suppliers and customers.'),
+                Text(l10n.partiesLoadError),
                 const SizedBox(height: 12),
                 OutlinedButton(
                   onPressed: () => ref.invalidate(partyControllerProvider),
-                  child: const Text('Try again'),
+                  child: Text(l10n.tryAgain),
                 ),
               ],
             ),
@@ -163,7 +166,7 @@ class _PartyManagementPageState extends ConsumerState<PartyManagementPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _editParty(),
         icon: const Icon(Icons.add),
-        label: Text('Add ${_type.label.toLowerCase()}'),
+        label: Text(l10n.addParty(typeLabel)),
       ),
     );
   }
@@ -175,7 +178,7 @@ class _PartyManagementPageState extends ConsumerState<PartyManagementPage> {
       if (party.address != null) party.address!,
     ];
     return Text(
-      details.isEmpty ? 'No contact details' : details.join(' · '),
+      details.isEmpty ? context.l10n.noContactDetails : details.join(' · '),
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
     );
@@ -201,18 +204,16 @@ class _PartyManagementPageState extends ConsumerState<PartyManagementPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Archive ${party.name}?'),
-        content: const Text(
-          'Past movements will keep their saved contact details.',
-        ),
+        title: Text(context.l10n.archivePartyTitle(party.name)),
+        content: Text(context.l10n.archivePartyMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Archive'),
+            child: Text(context.l10n.archiveAction),
           ),
         ],
       ),
@@ -287,7 +288,9 @@ class _PartyFormSheetState extends State<_PartyFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final typeLabel = localizedPartyType(l10n, widget.type).toLowerCase();
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottomInset),
       child: Form(
@@ -298,38 +301,39 @@ class _PartyFormSheetState extends State<_PartyFormSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                '${widget.party == null ? 'Add' : 'Edit'} '
-                '${widget.type.label.toLowerCase()}',
+                widget.party == null
+                    ? l10n.addParty(typeLabel)
+                    : l10n.editParty(typeLabel),
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 16),
               TextFormField(
                 key: const Key('party-name'),
                 controller: _nameController,
-                decoration: const InputDecoration(labelText: 'Name'),
+                decoration: InputDecoration(labelText: l10n.partyName),
                 textCapitalization: TextCapitalization.words,
                 validator: (value) => value == null || value.trim().isEmpty
-                    ? 'Enter a name.'
+                    ? l10n.partyNameRequired
                     : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 key: const Key('party-phone'),
                 controller: _phoneController,
-                decoration: const InputDecoration(labelText: 'Phone'),
+                decoration: InputDecoration(labelText: l10n.partyPhone),
                 keyboardType: TextInputType.phone,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 key: const Key('party-email'),
                 controller: _emailController,
-                decoration: const InputDecoration(labelText: 'Email'),
+                decoration: InputDecoration(labelText: l10n.partyEmail),
                 keyboardType: TextInputType.emailAddress,
                 validator: (value) {
                   final email = value?.trim() ?? '';
                   if (email.isNotEmpty &&
                       !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-                    return 'Enter a valid email address.';
+                    return l10n.partyEmailInvalid;
                   }
                   return null;
                 },
@@ -338,7 +342,7 @@ class _PartyFormSheetState extends State<_PartyFormSheet> {
               TextFormField(
                 key: const Key('party-address'),
                 controller: _addressController,
-                decoration: const InputDecoration(labelText: 'Address'),
+                decoration: InputDecoration(labelText: l10n.partyAddress),
                 minLines: 1,
                 maxLines: 2,
               ),
@@ -346,7 +350,7 @@ class _PartyFormSheetState extends State<_PartyFormSheet> {
               TextFormField(
                 key: const Key('party-notes'),
                 controller: _notesController,
-                decoration: const InputDecoration(labelText: 'Notes'),
+                decoration: InputDecoration(labelText: l10n.partyNotes),
                 minLines: 2,
                 maxLines: 4,
               ),
@@ -355,7 +359,7 @@ class _PartyFormSheetState extends State<_PartyFormSheet> {
                 key: const Key('save-party'),
                 onPressed: _save,
                 child: Text(
-                  widget.party == null ? 'Save contact' : 'Save changes',
+                  widget.party == null ? l10n.saveContact : l10n.saveChanges,
                 ),
               ),
             ],

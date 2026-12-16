@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../models/stock_batch_balance.dart';
 import '../../models/stock_movement.dart';
 import '../../models/storage_item.dart';
@@ -48,6 +49,7 @@ class _StorageReportsPageState extends State<StorageReportsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final report = _buildReport();
@@ -55,20 +57,21 @@ class _StorageReportsPageState extends State<StorageReportsPage> {
       key: const Key('storage-reports-list'),
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
       children: [
-        Text('Reports', style: textTheme.headlineMedium),
+        Text(l10n.reportsTitle, style: textTheme.headlineMedium),
         const SizedBox(height: 6),
-        Text(
-          'Review current inventory, stock value, movement, and expiry reports.',
-          style: textTheme.bodyMedium,
-        ),
+        Text(l10n.reportsSubtitle, style: textTheme.bodyMedium),
         const SizedBox(height: 20),
         DropdownButtonFormField<WarehouseReportType>(
           key: const Key('warehouse-report-selector'),
+          isExpanded: true,
           initialValue: _selectedReport,
-          decoration: const InputDecoration(labelText: 'Report'),
+          decoration: InputDecoration(labelText: l10n.reportLabel),
           items: [
             for (final type in WarehouseReportType.values)
-              DropdownMenuItem(value: type, child: Text(type.label)),
+              DropdownMenuItem(
+                value: type,
+                child: Text(_reportTypeLabel(l10n, type)),
+              ),
           ],
           onChanged: (type) {
             if (type != null) setState(() => _selectedReport = type);
@@ -92,7 +95,7 @@ class _StorageReportsPageState extends State<StorageReportsPage> {
           const SizedBox(height: 12),
           _daysSelector(
             key: const Key('slow-moving-days'),
-            label: 'No OUT in',
+            label: l10n.reportNoOut,
             value: _slowMovingDays,
             options: const [30, 60, 90, 180, 365],
             onChanged: (days) => setState(() => _slowMovingDays = days),
@@ -102,7 +105,7 @@ class _StorageReportsPageState extends State<StorageReportsPage> {
           const SizedBox(height: 12),
           _daysSelector(
             key: const Key('expiry-window-days'),
-            label: 'Expiry window',
+            label: l10n.reportExpiryWindow,
             value: _expiryWindowDays,
             options: const [7, 14, 30, 60, 90],
             onChanged: (days) => setState(() => _expiryWindowDays = days),
@@ -123,13 +126,13 @@ class _StorageReportsPageState extends State<StorageReportsPage> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.table_view_outlined),
-              label: const Text('Export Excel'),
+              label: Text(l10n.exportExcel),
             ),
             OutlinedButton.icon(
               key: const Key('export-report-pdf'),
               onPressed: _isExporting ? null : () => _exportReport(pdf: true),
               icon: const Icon(Icons.picture_as_pdf_outlined),
-              label: const Text('Export PDF'),
+              label: Text(l10n.exportPdf),
             ),
           ],
         ),
@@ -143,11 +146,14 @@ class _StorageReportsPageState extends State<StorageReportsPage> {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(report.title, style: textTheme.titleLarge),
+                      child: Text(
+                        _reportTypeLabel(l10n, report.type),
+                        style: textTheme.titleLarge,
+                      ),
                     ),
                     Chip(
                       avatar: const Icon(Icons.table_rows_outlined, size: 18),
-                      label: Text('${report.rows.length} rows'),
+                      label: Text(l10n.reportRows(report.rows.length)),
                     ),
                   ],
                 ),
@@ -164,10 +170,7 @@ class _StorageReportsPageState extends State<StorageReportsPage> {
                             color: colors.onSurfaceVariant,
                           ),
                           const SizedBox(height: 8),
-                          Text(
-                            'No records match this report.',
-                            style: textTheme.bodyMedium,
-                          ),
+                          Text(l10n.reportEmpty, style: textTheme.bodyMedium),
                         ],
                       ),
                     ),
@@ -177,7 +180,10 @@ class _StorageReportsPageState extends State<StorageReportsPage> {
                     scrollDirection: Axis.horizontal,
                     child: DataTable(
                       columns: [
-                        for (final header in report.headers)
+                        for (final header in _localizedHeaders(
+                          l10n,
+                          report.type,
+                        ))
                           DataColumn(label: Text(header)),
                       ],
                       rows: [
@@ -206,13 +212,15 @@ class _StorageReportsPageState extends State<StorageReportsPage> {
     required List<int> options,
     required ValueChanged<int> onChanged,
   }) {
+    final l10n = context.l10n;
     return DropdownButtonFormField<int>(
       key: key,
+      isExpanded: true,
       initialValue: value,
       decoration: InputDecoration(labelText: label),
       items: [
         for (final days in options)
-          DropdownMenuItem(value: days, child: Text('$days days')),
+          DropdownMenuItem(value: days, child: Text(l10n.daysCount(days))),
       ],
       onChanged: (days) {
         if (days != null) onChanged(days);
@@ -220,8 +228,8 @@ class _StorageReportsPageState extends State<StorageReportsPage> {
     );
   }
 
-  WarehouseReportData _buildReport() {
-    return _reportService.buildReport(
+  WarehouseReportData _buildReport({bool localized = true}) {
+    final report = _reportService.buildReport(
       type: _selectedReport,
       items: widget.items,
       movements: widget.movements,
@@ -236,7 +244,87 @@ class _StorageReportsPageState extends State<StorageReportsPage> {
       slowMovingDays: _slowMovingDays,
       expiryWindowDays: _expiryWindowDays,
     );
+    if (!localized) return report;
+    final l10n = context.l10n;
+    return WarehouseReportData(
+      type: report.type,
+      title: _reportTypeLabel(l10n, report.type),
+      headers: _localizedHeaders(l10n, report.type),
+      rows: report.rows,
+      generatedAt: report.generatedAt,
+    );
   }
+
+  List<String> _localizedHeaders(
+    AppLocalizations l10n,
+    WarehouseReportType type,
+  ) => switch (type) {
+    WarehouseReportType.stockByItem => [
+      l10n.skuLabel,
+      l10n.itemLabel,
+      l10n.categoryLabel,
+      l10n.quantityLabel,
+      l10n.unitLabel,
+      l10n.colCostPerUnit,
+      l10n.colStockValue,
+    ],
+    WarehouseReportType.stockByLocation => [
+      l10n.skuLabel,
+      l10n.itemLabel,
+      l10n.locationLabel,
+      l10n.quantityLabel,
+      l10n.unitLabel,
+      l10n.colStockValue,
+    ],
+    WarehouseReportType.stockValue => [
+      l10n.categoryLabel,
+      l10n.colItemCount,
+      l10n.colTotalUnits,
+      l10n.colStockValue,
+    ],
+    WarehouseReportType.movements => [
+      l10n.dateLabel,
+      l10n.colType,
+      l10n.skuLabel,
+      l10n.itemLabel,
+      l10n.quantityLabel,
+      l10n.unitLabel,
+      l10n.fromLocation,
+      l10n.toLocation,
+      l10n.colReference,
+      l10n.colCreatedBy,
+    ],
+    WarehouseReportType.slowMoving => [
+      l10n.skuLabel,
+      l10n.itemLabel,
+      l10n.categoryLabel,
+      l10n.currentStock,
+      l10n.unitLabel,
+      l10n.colLastOut,
+      l10n.colDaysSinceOut,
+      l10n.colStockValue,
+    ],
+    WarehouseReportType.lowStock => [
+      l10n.skuLabel,
+      l10n.itemLabel,
+      l10n.categoryLabel,
+      l10n.currentStock,
+      l10n.colReorderLevel,
+      l10n.colShortage,
+      l10n.unitLabel,
+      l10n.colLocations,
+    ],
+    WarehouseReportType.expiring => [
+      l10n.skuLabel,
+      l10n.itemLabel,
+      l10n.colBatchLot,
+      l10n.colExpiryDate,
+      l10n.colDaysRemaining,
+      l10n.quantityLabel,
+      l10n.unitLabel,
+      l10n.locationLabel,
+    ],
+  };
 
   Future<void> _selectDateRange() async {
     final today = DateUtils.dateOnly(DateTime.now());
@@ -255,7 +343,7 @@ class _StorageReportsPageState extends State<StorageReportsPage> {
     if (_isExporting) return;
     setState(() => _isExporting = true);
     try {
-      final report = _buildReport();
+      final report = _buildReport(localized: !pdf);
       final bytes = pdf
           ? await _exportService.createPdf(report)
           : _exportService.createExcel(report);
@@ -273,15 +361,15 @@ class _StorageReportsPageState extends State<StorageReportsPage> {
         ),
       );
       if (mounted && result.status == ShareResultStatus.unavailable) {
-        _showMessage('File sharing is not available on this device.');
+        _showMessage(context.l10n.shareUnavailable);
       }
     } on PlatformException catch (error) {
       if (mounted) {
-        _showMessage(error.message ?? 'Could not share the report.');
+        _showMessage(error.message ?? context.l10n.shareFailed);
       }
     } on MissingPluginException {
       if (mounted) {
-        _showMessage('File sharing is not supported on this device.');
+        _showMessage(context.l10n.shareUnsupported);
       }
     } on StateError catch (error) {
       if (mounted) {
@@ -310,4 +398,17 @@ class _StorageReportsPageState extends State<StorageReportsPage> {
 
   static String _safeFileName(String value) =>
       value.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-');
+
+  static String _reportTypeLabel(
+    AppLocalizations l10n,
+    WarehouseReportType type,
+  ) => switch (type) {
+    WarehouseReportType.stockByItem => l10n.reportStockByItem,
+    WarehouseReportType.stockByLocation => l10n.reportStockByLocation,
+    WarehouseReportType.stockValue => l10n.reportStockValue,
+    WarehouseReportType.movements => l10n.reportMovements,
+    WarehouseReportType.slowMoving => l10n.reportSlowMoving,
+    WarehouseReportType.lowStock => l10n.reportLowStock,
+    WarehouseReportType.expiring => l10n.reportExpiring,
+  };
 }

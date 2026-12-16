@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../data/storage_repository.dart';
 import '../../models/stock_count_session.dart';
 import '../../models/storage_item.dart';
@@ -51,6 +52,7 @@ class _StockCountSessionPageState extends State<StockCountSessionPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final itemById = {for (final item in widget.items) item.id: item};
     final locationNames = {
       for (final location in widget.locations)
@@ -60,20 +62,25 @@ class _StockCountSessionPageState extends State<StockCountSessionPage> {
     final isReadOnly = _session.isCompleted || widget.readOnly;
     return Scaffold(
       appBar: AppBar(
-        title: Text(isReadOnly ? 'Completed stock count' : 'Stock count'),
+        title: Text(
+          isReadOnly ? l10n.completedStockCount : l10n.stockCountTitle,
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         children: [
           Text(
             _session.locationId == null
-                ? 'Entire warehouse'
-                : locationNames[_session.locationId] ?? 'Archived location',
+                ? l10n.entireWarehouse
+                : locationNames[_session.locationId] ?? l10n.archivedLocation,
             style: textTheme.titleLarge,
           ),
           const SizedBox(height: 4),
           Text(
-            '${_session.completedLineCount}/${_session.lines.length} items counted',
+            l10n.itemsCounted(
+              _session.completedLineCount,
+              _session.lines.length,
+            ),
             style: textTheme.bodyMedium,
           ),
           if (!isReadOnly) ...[
@@ -86,26 +93,23 @@ class _StockCountSessionPageState extends State<StockCountSessionPage> {
                   key: const Key('add-stock-count-line'),
                   onPressed: _isSaving ? null : () => _addLine(context),
                   icon: const Icon(Icons.add),
-                  label: const Text('Add item / bin'),
+                  label: Text(l10n.addItemBin),
                 ),
                 OutlinedButton.icon(
                   key: const Key('scan-stock-count-item'),
                   onPressed: _isSaving ? null : () => _scanAndAddLine(context),
                   icon: const Icon(Icons.qr_code_scanner),
-                  label: const Text('Scan item'),
+                  label: Text(l10n.scanItem),
                 ),
               ],
             ),
           ],
           const SizedBox(height: 12),
           if (_session.lines.isEmpty)
-            const Card(
+            Card(
               child: Padding(
-                padding: EdgeInsets.all(20),
-                child: Text(
-                  'No stock is currently recorded in this scope. '
-                  'Add an item and bin to count found stock.',
-                ),
+                padding: const EdgeInsets.all(20),
+                child: Text(l10n.noStockInScope),
               ),
             )
           else
@@ -113,8 +117,8 @@ class _StockCountSessionPageState extends State<StockCountSessionPage> {
               _buildLine(
                 context,
                 line,
-                itemById[line.itemId]?.name ?? 'Archived item',
-                locationNames[line.locationId] ?? 'Archived location',
+                itemById[line.itemId]?.name ?? l10n.archivedItem,
+                locationNames[line.locationId] ?? l10n.archivedLocation,
                 isReadOnly,
               ),
           if (!isReadOnly) ...[
@@ -123,14 +127,14 @@ class _StockCountSessionPageState extends State<StockCountSessionPage> {
               key: const Key('save-stock-count-progress'),
               onPressed: _isSaving ? null : () => _save(context),
               icon: const Icon(Icons.save_outlined),
-              label: const Text('Save progress'),
+              label: Text(l10n.saveProgress),
             ),
             const SizedBox(height: 8),
             FilledButton.icon(
               key: const Key('complete-stock-count'),
               onPressed: _isSaving ? null : () => _confirm(context),
               icon: const Icon(Icons.check_circle_outline),
-              label: const Text('Confirm count'),
+              label: Text(l10n.confirmCount),
             ),
           ],
         ],
@@ -150,6 +154,7 @@ class _StockCountSessionPageState extends State<StockCountSessionPage> {
       key,
       () => TextEditingController(text: line.countedQuantity?.toString() ?? ''),
     );
+    final l10n = context.l10n;
     final entered = int.tryParse(controller.text);
     final difference = entered == null ? null : entered - line.systemQuantity;
     final colors = Theme.of(context).colorScheme;
@@ -164,7 +169,7 @@ class _StockCountSessionPageState extends State<StockCountSessionPage> {
             Text(locationName, style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 10),
             Text(
-              'System quantity: ${line.systemQuantity}',
+              l10n.systemQuantity(line.systemQuantity),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 8),
@@ -173,17 +178,19 @@ class _StockCountSessionPageState extends State<StockCountSessionPage> {
               controller: controller,
               enabled: !isReadOnly,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Counted quantity',
-                hintText: 'Enter the physical count',
+              decoration: InputDecoration(
+                labelText: l10n.countedQuantity,
+                hintText: l10n.enterPhysicalCount,
               ),
               onChanged: isReadOnly ? null : (_) => setState(() {}),
             ),
             const SizedBox(height: 6),
             Text(
               difference == null
-                  ? 'Not counted yet'
-                  : 'Difference: ${difference > 0 ? '+' : ''}$difference',
+                  ? l10n.notCountedYet
+                  : l10n.differenceLabel(
+                      '${difference > 0 ? '+' : ''}$difference',
+                    ),
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                 color: difference == null || difference == 0
                     ? colors.onSurfaceVariant
@@ -201,7 +208,7 @@ class _StockCountSessionPageState extends State<StockCountSessionPage> {
   Future<void> _addLine(BuildContext context) async {
     final bins = _activeBinsInScope();
     if (bins.isEmpty || widget.items.isEmpty) {
-      _showMessage(context, 'Add an active item and bin before counting.');
+      _showMessage(context, context.l10n.addActiveItemAndBin);
       return;
     }
     final selection = await showDialog<_CountLineSelection>(
@@ -219,7 +226,7 @@ class _StockCountSessionPageState extends State<StockCountSessionPage> {
   Future<void> _scanAndAddLine(BuildContext context) async {
     final bins = _activeBinsInScope();
     if (bins.isEmpty) {
-      _showMessage(context, 'Create an active bin location before counting.');
+      _showMessage(context, context.l10n.createActiveBinBeforeCounting);
       return;
     }
     final barcode = await widget.onScanBarcode();
@@ -229,7 +236,7 @@ class _StockCountSessionPageState extends State<StockCountSessionPage> {
         .where((value) => value.barcode?.toUpperCase() == normalizedBarcode)
         .firstOrNull;
     if (item == null) {
-      _showMessage(context, 'No active item matches that barcode.');
+      _showMessage(context, context.l10n.noActiveItemMatchesBarcode);
       return;
     }
     final locationId = bins.length == 1
@@ -269,7 +276,7 @@ class _StockCountSessionPageState extends State<StockCountSessionPage> {
       await widget.onSave(updated);
       if (!mounted || !context.mounted) return;
       setState(() => _session = updated);
-      _showMessage(context, 'Stock count progress saved.');
+      _showMessage(context, context.l10n.stockCountProgressSaved);
     } on StoragePersistenceException catch (error) {
       if (context.mounted) _showMessage(context, error.message);
     } on StateError catch (error) {
@@ -283,25 +290,22 @@ class _StockCountSessionPageState extends State<StockCountSessionPage> {
     final updated = _sessionWithEnteredCounts(context);
     if (updated == null) return;
     if (updated.lines.any((line) => line.countedQuantity == null)) {
-      _showMessage(context, 'Enter a counted quantity for every item first.');
+      _showMessage(context, context.l10n.enterCountedQuantityForAll);
       return;
     }
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Confirm stock count?'),
-        content: const Text(
-          'Differences will be recorded as count-correction movements. '
-          'This action cannot be undone.',
-        ),
+        title: Text(context.l10n.confirmStockCountTitle),
+        content: Text(context.l10n.confirmStockCountMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep counting'),
+            child: Text(context.l10n.keepCounting),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Confirm'),
+            child: Text(context.l10n.confirmAction),
           ),
         ],
       ),
@@ -335,7 +339,7 @@ class _StockCountSessionPageState extends State<StockCountSessionPage> {
       } else {
         final count = int.tryParse(value);
         if (count == null || count < 0) {
-          _showMessage(context, 'Enter a whole number zero or greater.');
+          _showMessage(context, context.l10n.enterWholeZeroOrGreater);
           return null;
         }
         updatedLines.add(line.copyWith(countedQuantity: count));
@@ -395,8 +399,9 @@ class _AddCountLineDialogState extends State<_AddCountLineDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
-      title: const Text('Add item to count'),
+      title: Text(l10n.addItemToCount),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -404,7 +409,7 @@ class _AddCountLineDialogState extends State<_AddCountLineDialog> {
             key: const Key('stock-count-item'),
             isExpanded: true,
             initialValue: _itemId,
-            decoration: const InputDecoration(labelText: 'Item'),
+            decoration: InputDecoration(labelText: l10n.itemLabel),
             items: [
               for (final item in widget.items)
                 DropdownMenuItem(value: item.id, child: Text(item.name)),
@@ -418,7 +423,7 @@ class _AddCountLineDialogState extends State<_AddCountLineDialog> {
             key: const Key('stock-count-bin'),
             isExpanded: true,
             initialValue: _locationId,
-            decoration: const InputDecoration(labelText: 'Bin'),
+            decoration: InputDecoration(labelText: l10n.binLabel),
             items: [
               for (final bin in widget.bins)
                 DropdownMenuItem(
@@ -439,13 +444,13 @@ class _AddCountLineDialogState extends State<_AddCountLineDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           key: const Key('confirm-add-stock-count-line'),
           onPressed: () =>
               Navigator.pop(context, _CountLineSelection(_itemId, _locationId)),
-          child: const Text('Add'),
+          child: Text(l10n.addAction),
         ),
       ],
     );
@@ -460,8 +465,9 @@ class _SelectCountBinDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
-      title: const Text('Choose the scanned item bin'),
+      title: Text(l10n.chooseScannedItemBin),
       content: SizedBox(
         width: 360,
         child: ListView(
@@ -483,7 +489,7 @@ class _SelectCountBinDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
       ],
     );

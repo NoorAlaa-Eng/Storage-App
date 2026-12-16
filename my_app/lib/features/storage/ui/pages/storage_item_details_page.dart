@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../models/stock_movement.dart';
 import '../../models/storage_item.dart';
 import '../../state/storage_controller.dart';
@@ -32,6 +33,7 @@ class StorageItemDetailsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final storageState = ref.watch(storageControllerProvider);
 
     return storageState.when(
@@ -60,14 +62,14 @@ class StorageItemDetailsPage extends ConsumerWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'This item is no longer in storage.',
+                      l10n.itemNotFound,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 16),
                     OutlinedButton(
                       onPressed: () => Navigator.of(context).maybePop(),
-                      child: const Text('Back to storage'),
+                      child: Text(l10n.backToStorage),
                     ),
                   ],
                 ),
@@ -94,7 +96,7 @@ class StorageItemDetailsPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Could not load this item.',
+                  l10n.itemLoadError,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 6),
@@ -106,7 +108,7 @@ class StorageItemDetailsPage extends ConsumerWidget {
                 const SizedBox(height: 16),
                 OutlinedButton(
                   onPressed: () => Navigator.of(context).maybePop(),
-                  child: const Text('Back to storage'),
+                  child: Text(l10n.backToStorage),
                 ),
               ],
             ),
@@ -121,6 +123,7 @@ class StorageItemDetailsPage extends ConsumerWidget {
     StorageItem item,
     List<StockMovement> movements,
   ) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final categoryStyle = StorageCategoryStyle.forCategory(
@@ -130,12 +133,12 @@ class StorageItemDetailsPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Item details'),
+        title: Text(l10n.itemDetailsTitle),
         actions: onEdit == null
             ? null
             : [
                 IconButton(
-                  tooltip: 'Edit ${item.name}',
+                  tooltip: l10n.editItemTooltip(item.name),
                   onPressed: () => onEdit!(item),
                   icon: const Icon(Icons.edit_outlined),
                 ),
@@ -178,7 +181,7 @@ class StorageItemDetailsPage extends ConsumerWidget {
                 size: 18,
                 color: categoryStyle.accentColor,
               ),
-              label: Text(item.category),
+              label: Text(localizedCategory(l10n, item.category)),
               backgroundColor: categoryStyle.softColor,
             ),
           ),
@@ -191,7 +194,7 @@ class StorageItemDetailsPage extends ConsumerWidget {
                   size: 18,
                   color: colors.onErrorContainer,
                 ),
-                label: const Text('Low stock'),
+                label: Text(l10n.itemLowStock),
                 backgroundColor: colors.errorContainer,
                 labelStyle: textTheme.labelMedium?.copyWith(
                   color: colors.onErrorContainer,
@@ -205,17 +208,18 @@ class StorageItemDetailsPage extends ConsumerWidget {
               padding: const EdgeInsets.all(18),
               child: Column(
                 children: [
-                  Text('Current stock', style: textTheme.titleMedium),
+                  Text(l10n.currentStock, style: textTheme.titleMedium),
                   const SizedBox(height: 8),
                   Text(
-                    '${item.currentStock} ${item.unitOfMeasure.label}',
+                    '${item.currentStock} '
+                    '${localizedUnit(l10n, item.unitOfMeasure)}',
                     textAlign: TextAlign.center,
                     style: textTheme.displaySmall,
                   ),
                   if (item.minStock != null) ...[
                     const SizedBox(height: 8),
                     Text(
-                      'Reorder when stock reaches ${item.minStock} or less',
+                      l10n.reorderAt(item.minStock!),
                       style: textTheme.bodySmall,
                     ),
                   ],
@@ -227,23 +231,23 @@ class StorageItemDetailsPage extends ConsumerWidget {
                         key: const Key('add-stock-location'),
                         onPressed: () => unawaited(onAddStock!(item)),
                         icon: const Icon(Icons.add_location_alt_outlined),
-                        label: const Text('Add stock at a location'),
+                        label: Text(l10n.addStockAtLocation),
                       ),
                     ),
                   ],
                   const SizedBox(height: 16),
                   const Divider(),
                   Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: Text(
-                      'Stock by location',
+                      l10n.stockByLocation,
                       style: textTheme.titleSmall,
                     ),
                   ),
                   const SizedBox(height: 8),
                   if (item.stockByLocation.isEmpty)
                     Text(
-                      'No stock movements have been recorded for this item.',
+                      l10n.noStockMovementsForItem,
                       style: textTheme.bodySmall,
                     )
                   else
@@ -256,7 +260,7 @@ class StorageItemDetailsPage extends ConsumerWidget {
                         key: ValueKey('item-location-${entry.key}'),
                         path: item.locationPaths[entry.key] ?? entry.key,
                         quantity: entry.value,
-                        unit: item.unitOfMeasure.label,
+                        unit: localizedUnit(l10n, item.unitOfMeasure),
                         onAdjust: onQuantityChanged == null
                             ? null
                             : (delta) =>
@@ -274,32 +278,32 @@ class StorageItemDetailsPage extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Record movement', style: textTheme.titleMedium),
+                    Text(l10n.recordMovement, style: textTheme.titleMedium),
                     const SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
                         _MovementAction(
-                          label: 'Receive',
+                          label: l10n.receive,
                           type: StockMovementType.inStock,
                           item: item,
                           onPressed: onRecordMovement!,
                         ),
                         _MovementAction(
-                          label: 'Issue',
+                          label: l10n.issue,
                           type: StockMovementType.outStock,
                           item: item,
                           onPressed: onRecordMovement!,
                         ),
                         _MovementAction(
-                          label: 'Transfer',
+                          label: l10n.transfer,
                           type: StockMovementType.transfer,
                           item: item,
                           onPressed: onRecordMovement!,
                         ),
                         _MovementAction(
-                          label: 'Adjust',
+                          label: l10n.adjust,
                           type: StockMovementType.adjustment,
                           item: item,
                           onPressed: onRecordMovement!,
@@ -318,15 +322,12 @@ class StorageItemDetailsPage extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Movement history', style: textTheme.titleMedium),
+                  Text(l10n.movementHistory, style: textTheme.titleMedium),
                   const SizedBox(height: 8),
                   if (movements
                       .where((movement) => movement.itemId == item.id)
                       .isEmpty)
-                    Text(
-                      'No movements recorded for this item yet.',
-                      style: textTheme.bodySmall,
-                    )
+                    Text(l10n.noMovementsForItem, style: textTheme.bodySmall)
                   else
                     for (final movement in movements.where(
                       (movement) => movement.itemId == item.id,
@@ -353,11 +354,15 @@ class StorageItemDetailsPage extends ConsumerWidget {
             ),
             const SizedBox(height: 14),
           ],
-          _DetailRow(icon: Icons.qr_code_2, label: 'SKU', value: item.sku),
+          _DetailRow(
+            icon: Icons.qr_code_2,
+            label: l10n.skuLabel,
+            value: item.sku,
+          ),
           if (item.barcode != null)
             _DetailRow(
               icon: Icons.barcode_reader,
-              label: 'Barcode',
+              label: l10n.barcodeLabel,
               value: item.barcode!,
             ),
           Card(
@@ -366,12 +371,9 @@ class StorageItemDetailsPage extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Item label', style: textTheme.titleMedium),
+                  Text(l10n.itemLabel, style: textTheme.titleMedium),
                   const SizedBox(height: 4),
-                  Text(
-                    'Create a QR and barcode label for this item.',
-                    style: textTheme.bodySmall,
-                  ),
+                  Text(l10n.itemLabelSubtitle, style: textTheme.bodySmall),
                   const SizedBox(height: 10),
                   ItemLabelActions(item: item),
                 ],
@@ -380,36 +382,38 @@ class StorageItemDetailsPage extends ConsumerWidget {
           ),
           _DetailRow(
             icon: Icons.straighten_outlined,
-            label: 'Unit of measure',
-            value: item.unitOfMeasure.label,
+            label: l10n.unitOfMeasureLabel,
+            value: localizedUnit(l10n, item.unitOfMeasure),
           ),
           _DetailRow(
             icon: Icons.sync_alt,
-            label: 'Unit conversion',
-            value:
-                '1 ${item.unitOfMeasure.label} = '
-                '${item.conversionFactor} ${item.baseUnit.label}',
+            label: l10n.unitConversionLabel,
+            value: l10n.unitConversionValue(
+              localizedUnit(l10n, item.unitOfMeasure),
+              item.conversionFactor.toString(),
+              localizedUnit(l10n, item.baseUnit),
+            ),
           ),
           _DetailRow(
             icon: Icons.payments_outlined,
-            label: 'Cost price',
+            label: l10n.costPriceLabel,
             value: item.costPrice.toStringAsFixed(2),
           ),
           _DetailRow(
             icon: Icons.sell_outlined,
-            label: 'Selling price',
+            label: l10n.sellingPriceLabel,
             value: item.sellingPrice.toStringAsFixed(2),
           ),
           _DetailRow(
             icon: Icons.account_balance_wallet_outlined,
-            label: 'Current stock value',
+            label: l10n.currentStockValue,
             value: item.stockValue.toStringAsFixed(2),
           ),
           const SizedBox(height: 14),
           if (item.notes.isNotEmpty)
             _DetailRow(
               icon: Icons.notes_outlined,
-              label: 'Notes',
+              label: l10n.notesLabel,
               value: item.notes,
             ),
           if (onEdit != null) ...[
@@ -417,7 +421,7 @@ class StorageItemDetailsPage extends ConsumerWidget {
             FilledButton.icon(
               onPressed: () => onEdit!(item),
               icon: const Icon(Icons.edit_outlined),
-              label: const Text('Edit item'),
+              label: Text(l10n.editItemTitle),
             ),
           ],
         ],
@@ -464,6 +468,7 @@ class _LocationQuantityRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -482,13 +487,13 @@ class _LocationQuantityRow extends StatelessWidget {
           ),
           if (onAdjust != null) ...[
             IconButton(
-              tooltip: 'Decrease stock at $path',
+              tooltip: l10n.decreaseStockAt(path),
               onPressed: quantity > 0 ? () => onAdjust!(-1) : null,
               icon: const Icon(Icons.remove_circle_outline),
               color: colors.primary,
             ),
             IconButton(
-              tooltip: 'Increase stock at $path',
+              tooltip: l10n.increaseStockAt(path),
               onPressed: () => onAdjust!(1),
               icon: const Icon(Icons.add_circle_outline),
               color: colors.primary,

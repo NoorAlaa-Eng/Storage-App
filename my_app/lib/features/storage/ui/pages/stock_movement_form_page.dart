@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../data/storage_repository.dart';
 import '../../models/stock_batch_balance.dart';
 import '../../models/stock_movement.dart';
@@ -121,11 +122,12 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     final bins = _bins;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Record stock movement')),
+      appBar: AppBar(title: Text(l10n.recordStockMovement)),
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -139,8 +141,8 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
                     padding: const EdgeInsets.all(18),
                     child: Text(
                       widget.items.isEmpty
-                          ? 'Add an active item before recording stock.'
-                          : 'Create an active bin location before recording stock.',
+                          ? l10n.addActiveItemBeforeRecording
+                          : l10n.createActiveBinBeforeRecording,
                       style: textTheme.bodyLarge,
                     ),
                   ),
@@ -148,8 +150,11 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
               else ...[
                 DropdownButtonFormField<StockMovementType>(
                   key: const Key('movement-type'),
+                  isExpanded: true,
                   initialValue: _type,
-                  decoration: const InputDecoration(labelText: 'Movement type'),
+                  decoration: InputDecoration(
+                    labelText: l10n.filterMovementType,
+                  ),
                   items:
                       const [
                             StockMovementType.inStock,
@@ -160,7 +165,7 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
                           .map(
                             (type) => DropdownMenuItem(
                               value: type,
-                              child: Text(type.label),
+                              child: Text(localizedMovementType(l10n, type)),
                             ),
                           )
                           .toList(),
@@ -179,8 +184,9 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   key: const Key('movement-item'),
+                  isExpanded: true,
                   initialValue: _itemId,
-                  decoration: const InputDecoration(labelText: 'Item'),
+                  decoration: InputDecoration(labelText: l10n.itemLabel),
                   items: widget.items
                       .map(
                         (item) => DropdownMenuItem(
@@ -189,8 +195,7 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
                         ),
                       )
                       .toList(),
-                  validator: (value) =>
-                      value == null ? 'Choose an item.' : null,
+                  validator: (value) => value == null ? l10n.chooseItem : null,
                   onChanged: _saving
                       ? null
                       : (value) => setState(() {
@@ -202,15 +207,16 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
                 if (_type == StockMovementType.adjustment)
                   DropdownButtonFormField<bool>(
                     key: const Key('adjustment-direction'),
+                    isExpanded: true,
                     initialValue: _adjustmentAddsStock,
-                    decoration: const InputDecoration(
-                      labelText: 'Adjustment direction',
+                    decoration: InputDecoration(
+                      labelText: l10n.adjustmentDirection,
                     ),
-                    items: const [
-                      DropdownMenuItem(value: true, child: Text('Add stock')),
+                    items: [
+                      DropdownMenuItem(value: true, child: Text(l10n.addStock)),
                       DropdownMenuItem(
                         value: false,
-                        child: Text('Remove stock'),
+                        child: Text(l10n.removeStock),
                       ),
                     ],
                     onChanged: _saving
@@ -228,7 +234,7 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
                     _type == StockMovementType.transfer)
                   _locationField(
                     key: const Key('movement-from-location'),
-                    label: 'From location',
+                    label: l10n.fromLocation,
                     value: _fromLocationId,
                     bins: bins,
                     onChanged: (value) => _fromLocationId = value,
@@ -236,7 +242,7 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
                 if (_type == StockMovementType.inStock)
                   _locationField(
                     key: const Key('movement-to-location'),
-                    label: 'To location',
+                    label: l10n.toLocation,
                     value: _toLocationId,
                     bins: bins,
                     onChanged: (value) => _toLocationId = value,
@@ -244,7 +250,7 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
                 if (_type == StockMovementType.adjustment)
                   _locationField(
                     key: const Key('movement-adjustment-location'),
-                    label: 'Location',
+                    label: l10n.locationLabel,
                     value: _adjustmentLocationId,
                     bins: bins,
                     onChanged: (value) => _adjustmentLocationId = value,
@@ -252,7 +258,7 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
                 if (_type == StockMovementType.transfer)
                   _locationField(
                     key: const Key('movement-transfer-to'),
-                    label: 'To location',
+                    label: l10n.toLocation,
                     value: _toLocationId,
                     bins: bins,
                     onChanged: (value) => _toLocationId = value,
@@ -262,21 +268,15 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
                   key: const Key('movement-quantity'),
                   controller: _quantityController,
                   decoration: InputDecoration(
-                    labelText: 'Quantity',
-                    suffixText:
-                        widget.items
-                            .where((item) => item.id == _itemId)
-                            .firstOrNull
-                            ?.unitOfMeasure
-                            .label ??
-                        '',
+                    labelText: l10n.quantityLabel,
+                    suffixText: _selectedUnitLabel(l10n),
                   ),
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   validator: (value) {
                     final quantity = int.tryParse(value ?? '');
                     if (quantity == null || quantity <= 0) {
-                      return 'Enter a quantity greater than zero.';
+                      return l10n.quantityGreaterThanZeroError;
                     }
                     return null;
                   },
@@ -285,21 +285,22 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
                 if (_type == StockMovementType.adjustment)
                   DropdownButtonFormField<String>(
                     key: const Key('movement-reason'),
+                    isExpanded: true,
                     initialValue:
                         stockAdjustmentReasons.contains(_reasonController.text)
                         ? _reasonController.text
                         : stockAdjustmentReasons.first,
-                    decoration: const InputDecoration(labelText: 'Reason'),
+                    decoration: InputDecoration(labelText: l10n.reasonLabel),
                     items: stockAdjustmentReasons
                         .map(
                           (reason) => DropdownMenuItem(
                             value: reason,
-                            child: Text(_capitalize(reason)),
+                            child: Text(_adjustmentReasonLabel(l10n, reason)),
                           ),
                         )
                         .toList(),
                     validator: (value) =>
-                        value == null ? 'Choose a reason.' : null,
+                        value == null ? l10n.chooseReason : null,
                     onChanged: _saving
                         ? null
                         : (value) {
@@ -312,17 +313,17 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
                   TextFormField(
                     key: const Key('movement-reason'),
                     controller: _reasonController,
-                    decoration: const InputDecoration(labelText: 'Reason'),
+                    decoration: InputDecoration(labelText: l10n.reasonLabel),
                     textCapitalization: TextCapitalization.sentences,
                     validator: (value) => value == null || value.trim().isEmpty
-                        ? 'Enter a reason.'
+                        ? l10n.enterReason
                         : null,
                   ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _referenceController,
-                  decoration: const InputDecoration(
-                    labelText: 'Reference number (optional)',
+                  decoration: InputDecoration(
+                    labelText: l10n.referenceOptional,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -338,8 +339,8 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
                   TextFormField(
                     key: const Key('movement-batch-number'),
                     controller: _batchController,
-                    decoration: const InputDecoration(
-                      labelText: 'Batch / lot number (optional)',
+                    decoration: InputDecoration(
+                      labelText: l10n.batchLotOptional,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -351,16 +352,16 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
                     icon: const Icon(Icons.event_outlined),
                     label: Text(
                       _expiryDate == null
-                          ? 'Add expiry date (optional)'
-                          : 'Expiry date: ${_formatDate(_expiryDate!)}',
+                          ? l10n.addExpiryDateOptional
+                          : l10n.expiryDateValue(_formatDate(_expiryDate!)),
                     ),
                   ),
                   const SizedBox(height: 12),
                 ],
                 TextFormField(
                   controller: _noteController,
-                  decoration: const InputDecoration(
-                    labelText: 'Note (optional)',
+                  decoration: InputDecoration(
+                    labelText: l10n.noteOptional,
                     alignLabelWithHint: true,
                   ),
                   minLines: 2,
@@ -379,7 +380,7 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : Icon(_iconForType(_type)),
-                  label: Text(_saving ? 'Saving…' : 'Save movement'),
+                  label: Text(_saving ? l10n.savingLabel : l10n.saveMovement),
                 ),
               ],
             ],
@@ -414,8 +415,9 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
               ),
             )
             .toList(),
-        validator: (selected) =>
-            selected == null ? 'Choose a ${label.toLowerCase()}.' : null,
+        validator: (selected) => selected == null
+            ? context.l10n.chooseField(label.toLowerCase())
+            : null,
         onChanged: _saving
             ? null
             : (selected) => setState(() {
@@ -433,18 +435,17 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
     final parties = widget.parties
         .where((party) => party.type == partyType && party.isActive)
         .toList();
+    final l10n = context.l10n;
     return DropdownButtonFormField<String?>(
       key: const Key('movement-party'),
       initialValue: _partyId,
       isExpanded: true,
       decoration: InputDecoration(
-        labelText: '${partyType.label} (optional)',
-        helperText: parties.isEmpty
-            ? 'Add contacts from the Movements tab.'
-            : null,
+        labelText: l10n.partyTypeOptional(localizedPartyType(l10n, partyType)),
+        helperText: parties.isEmpty ? l10n.addContactsFromMovements : null,
       ),
       items: [
-        const DropdownMenuItem<String?>(value: null, child: Text('None')),
+        DropdownMenuItem<String?>(value: null, child: Text(l10n.noneOption)),
         for (final party in parties)
           DropdownMenuItem<String?>(
             value: party.id,
@@ -456,10 +457,11 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
   }
 
   Widget _batchField() {
+    final l10n = context.l10n;
     final batches = _availableBatches;
     if (batches.isEmpty) {
       return Text(
-        'No stock batches are available in the selected location.',
+        l10n.noStockBatchesAvailable,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
           color: Theme.of(context).colorScheme.error,
         ),
@@ -472,16 +474,16 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
       key: ValueKey('movement-batch-selection-$_itemId-$_batchLocationId'),
       initialValue: selectedIndex,
       isExpanded: true,
-      decoration: const InputDecoration(
-        labelText: 'Batch to use',
-        helperText: 'Suggested in FEFO order, then FIFO.',
+      decoration: InputDecoration(
+        labelText: l10n.batchToUse,
+        helperText: l10n.batchSuggestionHelper,
       ),
       items: [
         for (var index = 0; index < batches.length; index++)
           DropdownMenuItem(
             value: index,
             child: Text(
-              _batchLabel(batches[index]),
+              _batchLabel(batches[index], l10n),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -517,7 +519,7 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
         ? batches[_selectedBatchIndex.clamp(0, batches.length - 1)]
         : null;
     if (_usesBatchSelection && selectedBatch == null) {
-      _showError('No stock batches are available in the selected location.');
+      _showError(context.l10n.noStockBatchesAvailable);
       return;
     }
     final quantity = int.parse(_quantityController.text);
@@ -567,7 +569,9 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
     } on StoragePersistenceException catch (error) {
       _showError(error.message);
     } on ArgumentError catch (error) {
-      _showError(error.message?.toString() ?? 'Check the movement details.');
+      _showError(
+        error.message?.toString() ?? context.l10n.checkMovementDetails,
+      );
     } on StateError catch (error) {
       _showError(error.message);
     } finally {
@@ -579,6 +583,28 @@ class _StockMovementFormPageState extends State<StockMovementFormPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  String _selectedUnitLabel(AppLocalizations l10n) {
+    final item = widget.items.where((item) => item.id == _itemId).firstOrNull;
+    return item == null ? '' : localizedUnit(l10n, item.unitOfMeasure);
+  }
+
+  String _adjustmentReasonLabel(AppLocalizations l10n, String reason) =>
+      switch (reason) {
+        'damaged' => l10n.adjustDamaged,
+        'expired' => l10n.adjustExpired,
+        'lost' => l10n.adjustLost,
+        'found' => l10n.adjustFound,
+        'count correction' => l10n.adjustCountCorrection,
+        _ => _capitalize(reason),
+      };
+
+  String _batchLabel(StockBatchBalance batch, AppLocalizations l10n) {
+    final expiry = batch.expiryDate == null
+        ? l10n.noExpiry
+        : l10n.expiryShort(_formatDate(batch.expiryDate!));
+    return l10n.batchOptionLabel(batch.label, batch.quantity, expiry);
   }
 }
 
@@ -613,13 +639,6 @@ String _formatDate(DateTime date) =>
     '${date.year.toString().padLeft(4, '0')}-'
     '${date.month.toString().padLeft(2, '0')}-'
     '${date.day.toString().padLeft(2, '0')}';
-
-String _batchLabel(StockBatchBalance batch) {
-  final expiry = batch.expiryDate == null
-      ? 'no expiry'
-      : 'exp ${_formatDate(batch.expiryDate!)}';
-  return '${batch.label} · ${batch.quantity} · $expiry';
-}
 
 IconData _iconForType(StockMovementType type) => switch (type) {
   StockMovementType.openingBalance ||

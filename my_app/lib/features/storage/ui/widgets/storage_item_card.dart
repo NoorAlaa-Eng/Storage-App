@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../models/storage_item.dart';
 import 'storage_category_style.dart';
 
@@ -20,17 +21,18 @@ class StorageItemCard extends StatelessWidget {
   static String heroTag(StorageItem item) => 'storage-item-icon-${item.id}';
 
   Future<bool?> _confirmDelete(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
 
     return showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Delete ${item.name}?'),
-        content: const Text('You can undo this from the next message.'),
+        title: Text(l10n.deleteItemTitle(item.name)),
+        content: Text(l10n.deleteItemMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -38,7 +40,7 @@ class StorageItemCard extends StatelessWidget {
               foregroundColor: colors.onError,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(l10n.delete),
           ),
         ],
       ),
@@ -47,6 +49,7 @@ class StorageItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final categoryStyle = StorageCategoryStyle.forCategory(
@@ -107,7 +110,10 @@ class StorageItemCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      '${item.category}  ·  ${item.location}',
+                      l10n.itemCardSubtitle(
+                        localizedCategory(l10n, item.category),
+                        item.location,
+                      ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodySmall,
@@ -134,7 +140,7 @@ class StorageItemCard extends StatelessWidget {
                             vertical: 4,
                           ),
                           child: Text(
-                            'Low stock',
+                            l10n.itemLowStock,
                             style: textTheme.labelSmall?.copyWith(
                               color: colors.onErrorContainer,
                             ),
@@ -147,7 +153,7 @@ class StorageItemCard extends StatelessWidget {
               ),
               if (onEdit != null)
                 IconButton(
-                  tooltip: 'Edit ${item.name}',
+                  tooltip: l10n.editItemTooltip(item.name),
                   onPressed: () => onEdit!(item),
                   icon: const Icon(Icons.edit_outlined),
                   color: colors.primary,
@@ -160,13 +166,14 @@ class StorageItemCard extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label:
-          'Item ${item.name}, current stock ${item.currentStock} '
-          '${item.unitOfMeasure.label}, category '
-          '${item.category}, location ${item.location}.',
-      hint: onDelete == null
-          ? 'Tap for details.'
-          : 'Tap for details. Swipe left to delete.',
+      label: l10n.itemSemantics(
+        item.name,
+        item.currentStock,
+        localizedUnit(l10n, item.unitOfMeasure),
+        localizedCategory(l10n, item.category),
+        item.location,
+      ),
+      hint: onDelete == null ? l10n.tapForDetails : l10n.tapForDetailsSwipe,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: onDelete == null
@@ -177,8 +184,8 @@ class StorageItemCard extends StatelessWidget {
                 confirmDismiss: (_) => _confirmDelete(context),
                 onDismissed: (_) => onDelete!(item),
                 background: Container(
-                  alignment: Alignment.centerRight,
-                  padding: const EdgeInsets.only(right: 20),
+                  alignment: AlignmentDirectional.centerEnd,
+                  padding: const EdgeInsetsDirectional.only(end: 20),
                   decoration: BoxDecoration(
                     color: colors.errorContainer,
                     borderRadius: BorderRadius.circular(18),

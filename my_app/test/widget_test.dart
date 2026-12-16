@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/app.dart';
 import 'package:my_app/features/auth/data/session_repository.dart';
 import 'package:my_app/features/auth/models/app_user.dart';
+import 'package:my_app/features/settings/data/settings_repository.dart';
+import 'package:my_app/features/settings/models/app_settings.dart';
 import 'package:my_app/features/storage/data/party_repository.dart';
 import 'package:my_app/features/storage/data/storage_repository.dart';
 import 'package:my_app/features/storage/models/stock_movement.dart';
@@ -1143,6 +1145,211 @@ void main() {
 
     expect(find.text('Welcome back'), findsNothing);
     expect(find.text('Nothing in storage yet'), findsOneWidget);
+  });
+
+  testWidgets('settings persist theme and switch the app to Arabic RTL', (
+    WidgetTester tester,
+  ) async {
+    final settingsRepository = InMemorySettingsRepository();
+    await tester.pumpWidget(
+      MyApp(
+        storageRepository: _MemoryStorageRepository(),
+        sessionRepository: _MemorySessionRepository(username: 'nour'),
+        settingsRepository: settingsRepository,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Account menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('settings-list')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('settings-theme')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dark').last);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.dark,
+    );
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('settings-language')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Arabic').last);
+    await tester.pumpAndSettle();
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.locale, const Locale('ar'));
+    expect(
+      Directionality.of(tester.element(find.byKey(const Key('settings-list')))),
+      TextDirection.rtl,
+    );
+    expect(find.text('الإعدادات'), findsWidgets);
+    final saved = await settingsRepository.load();
+    expect(saved.themeMode, ThemeMode.dark);
+    expect(saved.language, AppLanguage.arabic);
+  });
+
+  testWidgets('new item form uses configured unit and low-stock defaults', (
+    WidgetTester tester,
+  ) async {
+    final repository = _MemoryStorageRepository();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (sheetContext) => AddStorageItemSheet(
+                  locations: repository.locations,
+                  defaultUnit: UnitOfMeasure.carton,
+                  defaultMinStock: 7,
+                ),
+              ),
+              child: const Text('Open form'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open form'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<TextFormField>(find.byKey(const Key('storage-min-stock')))
+          .controller!
+          .text,
+      '7',
+    );
+    expect(find.text('Carton'), findsWidgets);
+  });
+
+  testWidgets(
+    'navigation uses a rail on wide screens and a bottom bar on phones',
+    (WidgetTester tester) async {
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1200, 900);
+      await tester.pumpWidget(
+        MyApp(
+          storageRepository: _MemoryStorageRepository(),
+          sessionRepository: _MemorySessionRepository(username: 'nour'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpWidget(
+        MyApp(
+          storageRepository: _MemoryStorageRepository(),
+          sessionRepository: _MemorySessionRepository(username: 'nour'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(NavigationRail), findsNothing);
+    },
+  );
+
+  testWidgets('Arabic locale renders workspace tabs in RTL without overflow', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MyApp(
+        storageRepository: _MemoryStorageRepository(),
+        sessionRepository: _MemorySessionRepository(username: 'nour'),
+        settingsRepository: InMemorySettingsRepository(
+          const AppSettings(language: AppLanguage.arabic),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      Directionality.of(tester.element(find.text('نظرة عامة'))),
+      TextDirection.rtl,
+    );
+    for (final label in [
+      'المخزون',
+      'المواقع',
+      'الحركات',
+      'الجرد',
+      'التقارير',
+    ]) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      final error = tester.takeException();
+      if (error != null) {
+        fail('Layout error after tapping $label: $error');
+      }
+    }
+    expect(find.text('التقارير'), findsWidgets);
+
+    await tester.tap(find.text('نظرة عامة'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('قائمة الحساب'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الإعدادات'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('settings-list')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('expiry page honors the configured warning window', (
+    WidgetTester tester,
+  ) async {
+    final repository = _MemoryStorageRepository();
+    final today = DateTime.now();
+    final item = StorageItem(
+      id: 'food',
+      sku: 'FOOD-1',
+      name: 'Canned food',
+      category: 'General',
+      location: 'Garage shelf',
+    );
+    final location = repository.locations.last;
+    final batch = StockBatchBalance(
+      itemId: item.id,
+      locationId: location.id,
+      batchNumber: 'SOON',
+      expiryDate: DateTime(today.year, today.month, today.day + 10),
+      receivedAt: today,
+      quantity: 2,
+    );
+
+    Future<void> pumpExpiryPage(int days) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ExpiryTrackingPage(
+            batches: [batch],
+            items: [item],
+            locations: repository.locations,
+            expiringSoonDays: days,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await pumpExpiryPage(30);
+    expect(find.text('Expiring soon (1)'), findsOneWidget);
+    await pumpExpiryPage(5);
+    expect(find.text('Expiring soon (0)'), findsOneWidget);
   });
 }
 

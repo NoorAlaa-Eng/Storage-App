@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../models/storage_location.dart';
 
 class StorageLocationsPage extends StatefulWidget {
@@ -31,6 +32,7 @@ class _StorageLocationsPageState extends State<StorageLocationsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final visibleLocations = widget.locations
         .where((location) => _showArchived || location.isActive)
         .toList();
@@ -47,12 +49,9 @@ class _StorageLocationsPageState extends State<StorageLocationsPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
       children: [
-        Text('Warehouse locations', style: textTheme.headlineSmall),
+        Text(l10n.warehouseLocationsTitle, style: textTheme.headlineSmall),
         const SizedBox(height: 6),
-        Text(
-          'Organize stock through warehouses, zones, aisles, shelves, and bins.',
-          style: textTheme.bodyMedium,
-        ),
+        Text(l10n.warehouseLocationsSubtitle, style: textTheme.bodyMedium),
         const SizedBox(height: 14),
         Row(
           children: [
@@ -62,12 +61,12 @@ class _StorageLocationsPageState extends State<StorageLocationsPage> {
                   key: const Key('add-warehouse'),
                   onPressed: () => _addLocation(context),
                   icon: const Icon(Icons.add),
-                  label: const Text('Add warehouse'),
+                  label: Text(l10n.addWarehouse),
                 ),
               ),
             const SizedBox(width: 8),
             FilterChip(
-              label: const Text('Archived'),
+              label: Text(l10n.archivedFilter),
               selected: _showArchived,
               onSelected: (value) => setState(() => _showArchived = value),
             ),
@@ -79,9 +78,7 @@ class _StorageLocationsPageState extends State<StorageLocationsPage> {
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Text(
-                _showArchived
-                    ? 'No warehouses yet. Add one to start building your location tree.'
-                    : 'No active warehouses. Add a warehouse to start.',
+                _showArchived ? l10n.noWarehousesYet : l10n.noActiveWarehouses,
                 textAlign: TextAlign.center,
               ),
             ),
@@ -116,7 +113,9 @@ class _StorageLocationsPageState extends State<StorageLocationsPage> {
     }
     final name = await _askForName(
       context,
-      title: 'Add ${level.label.toLowerCase()}',
+      title: context.l10n.addLocationLevel(
+        localizedLocationLevel(context.l10n, level).toLowerCase(),
+      ),
       initialName: '',
     );
     if (name == null || !context.mounted) return;
@@ -131,7 +130,9 @@ class _StorageLocationsPageState extends State<StorageLocationsPage> {
   ) async {
     final name = await _askForName(
       context,
-      title: 'Edit ${location.level.label.toLowerCase()}',
+      title: context.l10n.editLocationLevel(
+        localizedLocationLevel(context.l10n, location.level).toLowerCase(),
+      ),
       initialName: location.name,
     );
     if (name == null || !context.mounted) return;
@@ -147,19 +148,16 @@ class _StorageLocationsPageState extends State<StorageLocationsPage> {
     final shouldArchive = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Archive ${location.name}?'),
-        content: const Text(
-          'Archived locations are hidden from the location picker. '
-          'You can restore them later.',
-        ),
+        title: Text(context.l10n.archiveLocationTitle(location.name)),
+        content: Text(context.l10n.archiveLocationMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Archive'),
+            child: Text(context.l10n.archiveAction),
           ),
         ],
       ),
@@ -208,6 +206,7 @@ class _LocationNameDialogState extends State<_LocationNameDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
       title: Text(widget.title),
       content: Form(
@@ -217,23 +216,23 @@ class _LocationNameDialogState extends State<_LocationNameDialog> {
           controller: _controller,
           autofocus: true,
           textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(labelText: 'Name'),
+          decoration: InputDecoration(labelText: l10n.locationNameLabel),
           validator: (value) => value == null || value.trim().isEmpty
-              ? 'Enter a location name'
+              ? l10n.locationNameRequired
               : null,
         ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           onPressed: () {
             if (!_formKey.currentState!.validate()) return;
             Navigator.pop(context, _controller.text.trim());
           },
-          child: const Text('Save'),
+          child: Text(l10n.saveAction),
         ),
       ],
     );
@@ -261,6 +260,7 @@ class _LocationNode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final children =
         locations
             .where((candidate) => candidate.parentId == location.id)
@@ -284,12 +284,13 @@ class _LocationNode extends StatelessWidget {
               : TextStyle(color: colors.onSurfaceVariant),
         ),
         subtitle: Text(
-          '${location.level.label}${location.isActive ? '' : ' · Archived'}',
+          '${localizedLocationLevel(l10n, location.level)}'
+          '${location.isActive ? '' : ' · ${l10n.archivedTag}'}',
         ),
         trailing: canManageLocations
             ? PopupMenuButton<String>(
                 key: ValueKey('location-actions-${location.id}'),
-                tooltip: 'Location actions',
+                tooltip: l10n.locationActionsTooltip,
                 onSelected: (action) {
                   switch (action) {
                     case 'add':
@@ -306,35 +307,45 @@ class _LocationNode extends StatelessWidget {
                   if (location.isActive && childLevel != null)
                     PopupMenuItem(
                       value: 'add',
-                      child: Text('Add ${childLevel.label.toLowerCase()}'),
+                      child: Text(
+                        context.l10n.addLocationLevel(
+                          localizedLocationLevel(
+                            context.l10n,
+                            childLevel,
+                          ).toLowerCase(),
+                        ),
+                      ),
                     ),
                   if (location.isActive)
-                    const PopupMenuItem(value: 'edit', child: Text('Edit')),
+                    PopupMenuItem(
+                      value: 'edit',
+                      child: Text(context.l10n.editAction),
+                    ),
                   if (location.isActive)
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'archive',
-                      child: Text('Archive'),
+                      child: Text(context.l10n.archiveAction),
                     ),
                   if (!location.isActive)
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'restore',
-                      child: Text('Restore'),
+                      child: Text(context.l10n.restoreAction),
                     ),
                 ],
               )
             : null,
         children: children.isEmpty
             ? [
-                const ListTile(
+                ListTile(
                   dense: true,
-                  title: Text('No child locations'),
-                  leading: SizedBox(width: 24),
+                  title: Text(l10n.noChildLocations),
+                  leading: const SizedBox(width: 24),
                 ),
               ]
             : children
                   .map(
                     (child) => Padding(
-                      padding: const EdgeInsets.only(left: 14),
+                      padding: const EdgeInsetsDirectional.only(start: 14),
                       child: _LocationNode(
                         location: child,
                         locations: locations,

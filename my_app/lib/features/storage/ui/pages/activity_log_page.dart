@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../data/activity_log_repository.dart';
 import '../../models/activity_log_entry.dart';
 
@@ -29,8 +30,9 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Activity log')),
+      appBar: AppBar(title: Text(l10n.activityLog)),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: FutureBuilder<List<ActivityLogEntry>>(
@@ -43,7 +45,7 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
                   const Icon(Icons.error_outline, size: 40),
                   const SizedBox(height: 12),
                   Text(
-                    'Could not load the activity log.',
+                    l10n.activityLogLoadError,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 6),
@@ -58,13 +60,10 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
             if (entries.isEmpty) {
               return ListView(
                 padding: const EdgeInsets.all(24),
-                children: const [
-                  Icon(Icons.history, size: 40),
-                  SizedBox(height: 12),
-                  Text(
-                    'No activity recorded yet.',
-                    textAlign: TextAlign.center,
-                  ),
+                children: [
+                  const Icon(Icons.history, size: 40),
+                  const SizedBox(height: 12),
+                  Text(l10n.activityLogEmpty, textAlign: TextAlign.center),
                 ],
               );
             }

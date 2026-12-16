@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../auth/models/app_user.dart';
 import '../../../../shared/widgets/brand_header.dart';
 import '../../models/storage_item.dart';
@@ -32,6 +33,7 @@ class StorageItemsPage extends StatefulWidget {
     this.onEdit,
     this.onDelete,
     this.onManageUsers,
+    this.onOpenSettings,
   });
 
   final List<StorageItem> items;
@@ -46,6 +48,7 @@ class StorageItemsPage extends StatefulWidget {
   final UserRole role;
   final VoidCallback onLogout;
   final VoidCallback onOpenActivity;
+  final VoidCallback? onOpenSettings;
   final VoidCallback? onAdd;
   final VoidCallback? onManageUsers;
   final ValueChanged<StorageItem> onOpenItem;
@@ -102,6 +105,7 @@ class _StorageItemsPageState extends State<StorageItemsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final categories = ['All', ...AppConstants.storageCategories];
@@ -126,32 +130,27 @@ class _StorageItemsPageState extends State<StorageItemsPage> {
                       onAdd: widget.onAdd,
                       onLogout: widget.onLogout,
                       onOpenActivity: widget.onOpenActivity,
+                      onOpenSettings: widget.onOpenSettings,
                       onManageUsers: widget.onManageUsers,
                     ),
                     const SizedBox(height: 28),
-                    Text(
-                      'Inside your storage',
-                      style: textTheme.headlineMedium,
-                    ),
+                    Text(l10n.storageTitle, style: textTheme.headlineMedium),
                     const SizedBox(height: 8),
-                    Text(
-                      'Browse your items and update their details.',
-                      style: textTheme.bodyLarge,
-                    ),
+                    Text(l10n.storageSubtitle, style: textTheme.bodyLarge),
                     const SizedBox(height: 22),
                     TextField(
                       key: const Key('storage-search'),
                       controller: _searchController,
                       onChanged: _onSearchChanged,
                       decoration: InputDecoration(
-                        labelText: 'Search items',
-                        hintText: 'Search name, category, location, or notes',
+                        labelText: l10n.searchItems,
+                        hintText: l10n.searchItemsHint,
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon: _searchController.text.isEmpty
                             ? null
                             : IconButton(
                                 key: const Key('clear-storage-search'),
-                                tooltip: 'Clear search',
+                                tooltip: l10n.clearSearch,
                                 onPressed: _clearSearch,
                                 icon: const Icon(Icons.close),
                               ),
@@ -167,7 +166,7 @@ class _StorageItemsPageState extends State<StorageItemsPage> {
                         children: [
                           for (final category in categories)
                             Padding(
-                              padding: const EdgeInsets.only(right: 8),
+                              padding: const EdgeInsetsDirectional.only(end: 8),
                               child: _CategoryFilterChip(
                                 category: category,
                                 selected: widget.categoryFilter == category,
@@ -184,25 +183,30 @@ class _StorageItemsPageState extends State<StorageItemsPage> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text('All items', style: textTheme.titleLarge),
+                          child: Text(
+                            l10n.allItems,
+                            style: textTheme.titleLarge,
+                          ),
                         ),
                         Semantics(
                           liveRegion: true,
                           child: Text(
-                            '${widget.items.length} ${widget.items.length == 1 ? 'item' : 'items'}',
+                            widget.items.length == 1
+                                ? l10n.itemCountOne(widget.items.length)
+                                : l10n.itemCount(widget.items.length),
                             style: textTheme.bodySmall,
                           ),
                         ),
                         const SizedBox(width: 8),
                         PopupMenuButton<StorageSortOption>(
-                          tooltip: 'Sort items',
+                          tooltip: l10n.sortItems,
                           initialValue: widget.sortOption,
                           onSelected: widget.onSortChanged,
                           itemBuilder: (context) => StorageSortOption.values
                               .map(
                                 (option) => PopupMenuItem(
                                   value: option,
-                                  child: Text(option.label),
+                                  child: Text(_sortLabel(l10n, option)),
                                 ),
                               )
                               .toList(),
@@ -217,7 +221,7 @@ class _StorageItemsPageState extends State<StorageItemsPage> {
                                 Icon(Icons.sort, color: colors.primary),
                                 const SizedBox(width: 4),
                                 Text(
-                                  widget.sortOption.label,
+                                  _sortLabel(l10n, widget.sortOption),
                                   style: textTheme.labelMedium?.copyWith(
                                     color: colors.primary,
                                   ),
@@ -289,6 +293,13 @@ class _StorageItemsPageState extends State<StorageItemsPage> {
       ),
     );
   }
+
+  String _sortLabel(AppLocalizations l10n, StorageSortOption option) =>
+      switch (option) {
+        StorageSortOption.newest => l10n.sortNewest,
+        StorageSortOption.name => l10n.sortName,
+        StorageSortOption.quantity => l10n.sortQuantity,
+      };
 }
 
 class _EnteringStorageItem extends StatelessWidget {
@@ -327,6 +338,7 @@ class _CategoryFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final style = StorageCategoryStyle.forCategory(category, colors);
@@ -350,7 +362,7 @@ class _CategoryFilterChip extends StatelessWidget {
         showCheckmark: false,
         onSelected: (_) => onSelected(),
         avatar: Icon(style.icon, size: 18, color: style.accentColor),
-        label: Text(category),
+        label: Text(localizedCategory(l10n, category)),
         labelStyle: textTheme.labelMedium?.copyWith(
           color: selected ? style.accentColor : colors.onSurface,
         ),

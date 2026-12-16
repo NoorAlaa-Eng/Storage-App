@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../models/stock_movement.dart';
 import '../../models/storage_item.dart';
 
@@ -11,6 +12,7 @@ class MovementTrendChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final today = DateTime.now();
     final dates = List.generate(
@@ -49,23 +51,18 @@ class MovementTrendChart extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Movements · last 14 days',
-              style: theme.textTheme.titleMedium,
-            ),
+            Text(l10n.chartMovements14d, style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             Row(
               children: [
-                _ChartLegend(color: colors.primary, label: 'IN'),
+                _ChartLegend(color: colors.primary, label: l10n.movementIn),
                 const SizedBox(width: 16),
-                _ChartLegend(color: colors.error, label: 'OUT'),
+                _ChartLegend(color: colors.error, label: l10n.movementOut),
               ],
             ),
             const SizedBox(height: 14),
             if (maxCount == 0)
-              const _ChartEmptyState(
-                message: 'No IN or OUT movements in this period.',
-              )
+              _ChartEmptyState(message: l10n.chartNoMovements)
             else
               SizedBox(
                 height: 190,
@@ -157,6 +154,7 @@ class CategoryStockValueChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final values = <String, double>{};
     for (final item in items) {
@@ -186,12 +184,10 @@ class CategoryStockValueChart extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Stock value by category', style: theme.textTheme.titleMedium),
+            Text(l10n.chartStockValueTitle, style: theme.textTheme.titleMedium),
             const SizedBox(height: 14),
             if (rankedValues.isEmpty)
-              const _ChartEmptyState(
-                message: 'Stock value appears as items are received.',
-              )
+              _ChartEmptyState(message: l10n.chartStockValueEmpty)
             else
               SizedBox(
                 height: 220,
@@ -260,7 +256,10 @@ class CategoryStockValueChart extends StatelessWidget {
                             if (index < 0 || index >= rankedValues.length) {
                               return const SizedBox.shrink();
                             }
-                            final category = rankedValues[index].key;
+                            final category = localizedCategory(
+                              l10n,
+                              rankedValues[index].key,
+                            );
                             final label = category.length > 8
                                 ? '${category.substring(0, 7)}…'
                                 : category;

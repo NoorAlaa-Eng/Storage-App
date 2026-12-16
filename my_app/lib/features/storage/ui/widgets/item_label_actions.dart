@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../data/item_label_service.dart';
 import '../../models/storage_item.dart';
 
@@ -19,6 +20,7 @@ class _ItemLabelActionsState extends State<ItemLabelActions> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -27,26 +29,29 @@ class _ItemLabelActionsState extends State<ItemLabelActions> {
           key: const Key('share-item-label'),
           onPressed: _isWorking ? null : () => _run(_service.share),
           icon: const Icon(Icons.share_outlined),
-          label: const Text('Share label PDF'),
+          label: Text(l10n.shareLabelPdf),
         ),
         OutlinedButton.icon(
           key: const Key('print-item-label'),
           onPressed: _isWorking ? null : () => _run(_service.print),
           icon: const Icon(Icons.print_outlined),
-          label: const Text('Print label'),
+          label: Text(l10n.printLabel),
         ),
       ],
     );
   }
 
   Future<void> _run(Future<void> Function(StorageItem) operation) async {
+    final l10n = context.l10n;
     setState(() => _isWorking = true);
     try {
       await operation(widget.item);
     } on PlatformException catch (error) {
-      _showError('Could not complete the label action: ${error.message}');
+      if (mounted) {
+        _showError(l10n.labelActionFailed(error.message ?? error.code));
+      }
     } on Exception catch (error) {
-      _showError('Could not complete the label action: $error');
+      if (mounted) _showError(l10n.labelActionFailed('$error'));
     } finally {
       if (mounted) setState(() => _isWorking = false);
     }

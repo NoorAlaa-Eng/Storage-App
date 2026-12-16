@@ -1,0 +1,709 @@
+{
+  "@@locale": "en",
+  "appTitle": "Storehouse",
+  "appTagline": "Everything in its place.",
+
+  "loginWelcomeBack": "Welcome back",
+  "loginSubtitle": "Sign in to take a look inside your storage.",
+  "username": "Username",
+  "usernameHint": "Enter your username",
+  "usernameRequired": "Enter a username",
+  "password": "Password",
+  "passwordHint": "Enter your password",
+  "passwordRequired": "Enter a password",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "signIn": "Sign in",
+  "wrongPassword": "That password is not correct.",
+  "demoAccess": "Demo access",
+  "demoHint": "Use any username and password {password}. You will stay signed in.",
+  "@demoHint": {
+    "placeholders": {
+      "password": { "type": "String" }
+    }
+  },
+
+  "accountMenu": "Account menu",
+  "activityLog": "Activity log",
+  "manageUsers": "Manage users",
+  "settingsTitle": "Settings",
+  "logOut": "Log out",
+  "addItemTooltip": "Add item",
+
+  "settingsSubtitle": "Customize your workspace and defaults.",
+  "settingsAppearance": "Appearance",
+  "settingsTheme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "settingsLanguage": "Language",
+  "languageSystem": "Device language",
+  "languageEnglish": "English",
+  "languageArabic": "Arabic",
+  "settingsDefaults": "Inventory defaults",
+  "settingsLowStock": "Default low-stock threshold",
+  "settingsLowStockHint": "Suggested reorder level for new items.",
+  "settingsExpiryWindow": "Expiry warning window (days)",
+  "settingsExpiryWindowHint": "Used for expiring-soon alerts and the expiry page.",
+  "settingsDefaultUnit": "Default unit of measure",
+  "settingsSaved": "Settings saved",
+  "settingsSaveError": "Could not save settings.",
+
+  "sessionLoadError": "Could not load your saved login.",
+  "tryAgain": "Try again",
+
+  "navOverview": "Overview",
+  "navStorage": "Storage",
+  "navLocations": "Locations",
+  "navMovements": "Movements",
+  "navCounts": "Counts",
+  "navReports": "Reports",
+
+  "overviewTitle": "Warehouse dashboard",
+  "overviewSubtitle": "A live view of stock, value, and activity.",
+  "metricItems": "ITEMS",
+  "metricTotalUnits": "TOTAL UNITS",
+  "metricStockValue": "STOCK VALUE",
+  "metricLowStock": "LOW STOCK",
+  "metricExpiringSoon": "EXPIRING SOON",
+  "metricTodayIn": "TODAY'S IN",
+  "metricTodayOut": "TODAY'S OUT",
+  "reviewExpiryAlerts": "Review expiry alerts",
+  "lowStockHeading": "Low stock",
+  "lowStockItemCount": "{count} item(s)",
+  "@lowStockItemCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "lowStockSubtitle": "{stock} {unit} remaining · reorder at {min}",
+  "@lowStockSubtitle": {
+    "placeholders": {
+      "stock": { "type": "int" },
+      "unit": { "type": "String" },
+      "min": { "type": "int" }
+    }
+  },
+  "receive": "Receive",
+  "recentlyAdded": "Recently added",
+  "seeAll": "See all",
+  "byCategory": "By category",
+  "byCategoryEmpty": "Categories will appear as you add items.",
+  "byLocation": "By location",
+  "byLocationEmpty": "Stock locations will appear as you receive stock.",
+  "categoryChip": "{category} · {count}",
+  "@categoryChip": {
+    "placeholders": {
+      "category": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "locationChip": "{location} · {quantity} units",
+  "@locationChip": {
+    "placeholders": {
+      "location": { "type": "String" },
+      "quantity": { "type": "int" }
+    }
+  },
+  "recentMovements": "Recent movements",
+  "recentMovementsEmpty": "Stock activity will appear here as you record movements.",
+
+  "storageTitle": "Inside your storage",
+  "storageSubtitle": "Browse your items and update their details.",
+  "searchItems": "Search items",
+  "searchItemsHint": "Search name, category, location, or notes",
+  "clearSearch": "Clear search",
+  "allItems": "All items",
+  "itemCount": "{count} items",
+  "@itemCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "sortItems": "Sort items",
+  "sortNewest": "Newest",
+  "sortName": "Name A–Z",
+  "sortQuantity": "Quantity",
+
+  "itemLowStock": "Low stock",
+  "deleteItemTitle": "Delete {name}?",
+  "@deleteItemTitle": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "deleteItemMessage": "You can undo this from the next message.",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "editItemTooltip": "Edit {name}",
+  "@editItemTooltip": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "tapForDetails": "Tap for details.",
+  "tapForDetailsSwipe": "Tap for details. Swipe left to delete.",
+  "itemSemantics": "Item {name}, current stock {stock} {unit}, category {category}, location {location}.",
+  "@itemSemantics": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "stock": { "type": "int" },
+      "unit": { "type": "String" },
+      "category": { "type": "String" },
+      "location": { "type": "String" }
+    }
+  },
+
+  "emptyNoMatchTitle": "No matching items",
+  "emptyNoMatchBody": "Try another name, category, or location.",
+  "emptyNoItemsTitle": "Nothing in storage yet",
+  "emptyNoItemsBody": "Add your first item to start keeping track.",
+  "emptyAddFirstItem": "Add your first item",
+
+  "unitPiece": "Piece",
+  "unitBox": "Box",
+  "unitCarton": "Carton",
+  "unitPallet": "Pallet",
+  "unitKilogram": "Kilogram (kg)",
+  "unitLiter": "Liter (L)",
+  "movementOpeningBalance": "Opening balance",
+  "movementIn": "IN",
+  "movementOut": "OUT",
+  "movementTransfer": "TRANSFER",
+  "movementAdjustment": "ADJUSTMENT",
+  "levelWarehouse": "Warehouse",
+  "levelZone": "Zone",
+  "levelAisle": "Aisle",
+  "levelShelf": "Shelf",
+  "levelBin": "Bin",
+  "roleAdmin": "Admin",
+  "roleManager": "Manager",
+  "roleStorekeeper": "Storekeeper",
+  "roleViewer": "Viewer",
+  "categoryGeneral": "General",
+  "categoryElectronics": "Electronics",
+  "categoryFurniture": "Furniture",
+  "categoryTools": "Tools",
+  "categoryClothing": "Clothing",
+  "categoryDocuments": "Documents",
+  "categoryOther": "Other",
+  "categoryAll": "All",
+  "partySupplier": "Supplier",
+  "partyCustomer": "Customer",
+
+  "reportsTitle": "Reports",
+  "reportsSubtitle": "Review current inventory, stock value, movement, and expiry reports.",
+  "reportLabel": "Report",
+  "reportNoOut": "No OUT in",
+  "reportExpiryWindow": "Expiry window",
+  "exportExcel": "Export Excel",
+  "exportPdf": "Export PDF",
+  "reportRows": "{count} rows",
+  "@reportRows": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "reportEmpty": "No records match this report.",
+  "daysCount": "{days} days",
+  "@daysCount": {
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "reportStockByItem": "Current stock by item",
+  "reportStockByLocation": "Current stock by location",
+  "reportStockValue": "Stock value by category",
+  "reportMovements": "Movements by date range",
+  "reportSlowMoving": "Slow-moving and dead stock",
+  "reportLowStock": "Low stock",
+  "reportExpiring": "Expiring stock",
+  "shareUnavailable": "File sharing is not available on this device.",
+  "shareFailed": "Could not share the report.",
+  "shareUnsupported": "File sharing is not supported on this device.",
+
+  "expiryTitle": "Expiry & batches",
+  "expiryChangeWindow": "Change expiry window",
+  "expiryNextDays": "Next {days} days",
+  "@expiryNextDays": {
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "expiringSoonTab": "Expiring soon ({count})",
+  "@expiringSoonTab": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "expiredTab": "Expired ({count})",
+  "@expiredTab": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "noBatchesExpiring": "No batches expiring in the next {days} days.",
+  "@noBatchesExpiring": {
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "noExpiredBatches": "No expired stock batches.",
+  "unknownItem": "Unknown item",
+  "expiredLabel": "Expired",
+  "expiresLabel": "Expires",
+  "expiryBatchSubtitle": "{batch} · {quantity} {unit}\n{location} · {status} {date}",
+  "@expiryBatchSubtitle": {
+    "placeholders": {
+      "batch": { "type": "String" },
+      "quantity": { "type": "int" },
+      "unit": { "type": "String" },
+      "location": { "type": "String" },
+      "status": { "type": "String" },
+      "date": { "type": "String" }
+    }
+  },
+
+  "roleCannotEditInventory": "Your role cannot edit inventory items.",
+  "itemAddedToStorage": "{name} added to storage",
+  "@itemAddedToStorage": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "itemUpdated": "{name} updated",
+  "@itemUpdated": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "barcodeMultipleMatches": "More than one item matches this barcode. Check the item barcodes.",
+  "unknownBarcode": "Unknown barcode",
+  "unknownBarcodePrompt": "No item matches \"{code}\". Would you like to create one with this barcode?",
+  "@unknownBarcodePrompt": {
+    "placeholders": { "code": { "type": "String" } }
+  },
+  "createItem": "Create item",
+  "barcodeFoundPrompt": "Barcode found for {sku}. Choose what you want to do.",
+  "@barcodeFoundPrompt": {
+    "placeholders": { "sku": { "type": "String" } }
+  },
+  "viewItem": "View item",
+  "issue": "Issue",
+  "movementRecorded": "Movement recorded.",
+  "roleCannotRecordMovements": "Your role cannot record stock movements.",
+  "roleCannotManageContacts": "Your role cannot manage supplier/customer records.",
+  "onlyAdminCanManageRoles": "Only an admin can manage user roles.",
+  "roleCannotChangeStock": "Your role cannot change stock.",
+  "roleCannotManageLocations": "Your role cannot manage locations.",
+  "invalidLocation": "Invalid location.",
+  "roleCannotArchiveItems": "Your role cannot archive inventory items.",
+  "itemDeleted": "{name} deleted",
+  "@itemDeleted": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "undo": "Undo",
+  "itemRestored": "{name} restored",
+  "@itemRestored": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "storageLoadError": "Could not load your storage.",
+  "storageLoadErrorBody": "Your items could not be opened. Check your storage and try again.",
+  "alertErrorFallback": "Could not show a local inventory alert.",
+
+  "photoTake": "Take a photo",
+  "photoGallery": "Choose from gallery",
+  "photoCameraUnavailable": "Camera access is not available on this device.",
+  "photoGalleryFailed": "Could not open the photo gallery.",
+  "photoUnsupported": "Photo selection is not supported on this platform.",
+  "addItemTitle": "Add an item",
+  "addItemSubtitle": "Record the item details and its opening stock.",
+  "editItemTitle": "Edit item",
+  "editItemSubtitle": "Update item details. Stock changes are recorded separately.",
+  "fieldRequired": "{label} is required",
+  "@fieldRequired": {
+    "placeholders": { "label": { "type": "String" } }
+  },
+  "fieldInvalidPrice": "Enter a valid {label} of 0 or more",
+  "@fieldInvalidPrice": {
+    "placeholders": { "label": { "type": "String" } }
+  },
+  "fieldInvalidInteger": "Enter a whole number of 0 or more for {label}",
+  "@fieldInvalidInteger": {
+    "placeholders": { "label": { "type": "String" } }
+  },
+  "itemNameLabel": "Item name",
+  "skuLabel": "SKU",
+  "skuHelper": "Leave blank to generate a unique SKU.",
+  "skuInvalid": "Use 3–32 letters, numbers, dots, or hyphens",
+  "barcodeOptional": "Barcode (optional)",
+  "scanBarcode": "Scan barcode",
+  "categoryLabel": "Category",
+  "unitLabel": "Unit",
+  "baseUnitLabel": "Base unit",
+  "conversionLabel": "Base units per selected unit",
+  "conversionHelper": "Example: 1 carton = 24 pieces.",
+  "conversionInvalid": "Enter a conversion factor greater than 0",
+  "costPriceLabel": "Cost price",
+  "sellingPriceLabel": "Selling price",
+  "costPriceField": "cost price",
+  "sellingPriceField": "selling price",
+  "openingStockLabel": "Opening stock ({unit})",
+  "@openingStockLabel": {
+    "placeholders": { "unit": { "type": "String" } }
+  },
+  "openingStockHelper": "Saved as an Opening balance stock movement.",
+  "openingStockField": "opening stock",
+  "minStockLabel": "Minimum stock / reorder level (optional)",
+  "minStockField": "minimum stock",
+  "preferredBinLabel": "Preferred bin for new stock",
+  "preferredBinHelper": "Stock can be stored in multiple bins; opening stock is assigned to this bin.",
+  "chooseBinError": "Choose a bin location",
+  "selectLocation": "Select a location",
+  "choose": "Choose",
+  "notesOptional": "Notes (optional)",
+  "addPhoto": "Add photo",
+  "changePhoto": "Change photo",
+  "removePhoto": "Remove photo",
+  "saveChanges": "Save changes",
+  "saveItem": "Save item",
+
+  "inventoryLabel": "Inventory",
+  "archivedItem": "Archived item",
+  "itemCountOne": "{count} item",
+  "@itemCountOne": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "chartMovements14d": "Movements · last 14 days",
+  "chartNoMovements": "No IN or OUT movements in this period.",
+  "chartStockValueTitle": "Stock value by category",
+  "chartStockValueEmpty": "Stock value appears as items are received.",
+  "itemCardSubtitle": "{category}  ·  {location}",
+  "@itemCardSubtitle": {
+    "placeholders": {
+      "category": { "type": "String" },
+      "location": { "type": "String" }
+    }
+  },
+
+  "itemNotFound": "This item is no longer in storage.",
+  "backToStorage": "Back to storage",
+  "itemLoadError": "Could not load this item.",
+  "itemDetailsTitle": "Item details",
+  "currentStock": "Current stock",
+  "reorderAt": "Reorder when stock reaches {min} or less",
+  "@reorderAt": {
+    "placeholders": { "min": { "type": "int" } }
+  },
+  "addStockAtLocation": "Add stock at a location",
+  "stockByLocation": "Stock by location",
+  "noStockMovementsForItem": "No stock movements have been recorded for this item.",
+  "recordMovement": "Record movement",
+  "transfer": "Transfer",
+  "adjust": "Adjust",
+  "movementHistory": "Movement history",
+  "noMovementsForItem": "No movements recorded for this item yet.",
+  "barcodeLabel": "Barcode",
+  "itemLabel": "Item label",
+  "itemLabelSubtitle": "Create a QR and barcode label for this item.",
+  "unitOfMeasureLabel": "Unit of measure",
+  "unitConversionLabel": "Unit conversion",
+  "unitConversionValue": "1 {unit} = {factor} {baseUnit}",
+  "@unitConversionValue": {
+    "placeholders": {
+      "unit": { "type": "String" },
+      "factor": { "type": "String" },
+      "baseUnit": { "type": "String" }
+    }
+  },
+  "currentStockValue": "Current stock value",
+  "notesLabel": "Notes",
+  "decreaseStockAt": "Decrease stock at {path}",
+  "@decreaseStockAt": {
+    "placeholders": { "path": { "type": "String" } }
+  },
+  "increaseStockAt": "Increase stock at {path}",
+  "@increaseStockAt": {
+    "placeholders": { "path": { "type": "String" } }
+  },
+
+  "movementRef": "Ref: {value}",
+  "@movementRef": {
+    "placeholders": { "value": { "type": "String" } }
+  },
+  "movementParty": "Party: {value}",
+  "@movementParty": {
+    "placeholders": { "value": { "type": "String" } }
+  },
+  "movementBatch": "Batch: {value}",
+  "@movementBatch": {
+    "placeholders": { "value": { "type": "String" } }
+  },
+  "movementExpiry": "Expiry: {date}",
+  "@movementExpiry": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "movementQtyMoved": "{quantity} moved",
+  "@movementQtyMoved": {
+    "placeholders": { "quantity": { "type": "int" } }
+  },
+  "shareLabelPdf": "Share label PDF",
+  "printLabel": "Print label",
+  "labelActionFailed": "Could not complete the label action: {message}",
+  "@labelActionFailed": {
+    "placeholders": { "message": { "type": "String" } }
+  },
+  "addStock": "Add stock",
+  "quantityToAdd": "Quantity to add",
+  "quantityGreaterThanZero": "Enter a whole number greater than zero",
+  "locationPickerTitle": "Choose a bin location",
+  "searchLocations": "Search locations",
+  "searchLocationsHint": "Search any part of the location path",
+  "clearLocationSearch": "Clear location search",
+  "noMatchingBins": "No matching bin locations.",
+  "useLocation": "Use {path}",
+  "@useLocation": {
+    "placeholders": { "path": { "type": "String" } }
+  },
+  "noLocationsHint": "Create a warehouse and its zones, aisles, shelves, and bins first.",
+
+  "activityLogLoadError": "Could not load the activity log.",
+  "activityLogEmpty": "No activity recorded yet.",
+  "scanItemBarcode": "Scan item barcode",
+  "enterBarcodeManually": "Enter barcode manually",
+  "cameraUnavailableMessage": "Camera is unavailable. You can enter the barcode instead.",
+  "enterBarcode": "Enter barcode",
+  "placeBarcodeInFrame": "Place the barcode inside the frame.",
+  "barcodeOrSku": "Barcode or SKU",
+  "continueLabel": "Continue",
+  "enterBarcodeOrSku": "Enter a barcode or SKU.",
+  "userRolesTitle": "User roles",
+  "addLocalUser": "Add local user",
+  "localUsersHint": "Local demo users all sign in with password 123. This role setup is for local testing, not production security.",
+  "couldNotLoadUsers": "Could not load users: {error}",
+  "@couldNotLoadUsers": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "userRoleYou": "{role} · You",
+  "@userRoleYou": {
+    "placeholders": { "role": { "type": "String" } }
+  },
+  "savedUserRole": "Saved {username} as {role}.",
+  "@savedUserRole": {
+    "placeholders": {
+      "username": { "type": "String" },
+      "role": { "type": "String" }
+    }
+  },
+  "invalidUser": "Invalid user.",
+  "roleLabel": "Role",
+  "saveUser": "Save user",
+
+  "warehouseLocationsTitle": "Warehouse locations",
+  "warehouseLocationsSubtitle": "Organize stock through warehouses, zones, aisles, shelves, and bins.",
+  "addWarehouse": "Add warehouse",
+  "archivedFilter": "Archived",
+  "archivedTag": "Archived",
+  "noWarehousesYet": "No warehouses yet. Add one to start building your location tree.",
+  "noActiveWarehouses": "No active warehouses. Add a warehouse to start.",
+  "addLocationLevel": "Add {level}",
+  "@addLocationLevel": {
+    "placeholders": { "level": { "type": "String" } }
+  },
+  "editLocationLevel": "Edit {level}",
+  "@editLocationLevel": {
+    "placeholders": { "level": { "type": "String" } }
+  },
+  "archiveLocationTitle": "Archive {name}?",
+  "@archiveLocationTitle": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "archiveLocationMessage": "Archived locations are hidden from the location picker. You can restore them later.",
+  "archiveAction": "Archive",
+  "editAction": "Edit",
+  "restoreAction": "Restore",
+  "locationNameLabel": "Name",
+  "locationNameRequired": "Enter a location name",
+  "saveAction": "Save",
+  "locationActionsTooltip": "Location actions",
+  "noChildLocations": "No child locations",
+
+  "stockMovementsTitle": "Stock movements",
+  "stockMovementsSubtitle": "Record every stock change and review its history.",
+  "adjustmentLabel": "Adjustment",
+  "suppliersCustomers": "Suppliers & customers",
+  "filtersTitle": "Filters",
+  "filtersActive": "Filters · {filters}",
+  "@filtersActive": {
+    "placeholders": { "filters": { "type": "String" } }
+  },
+  "filterMovementType": "Movement type",
+  "allTypes": "All types",
+  "allLocations": "All locations",
+  "dateRange": "Date range",
+  "clearFilters": "Clear filters",
+  "historyHeading": "History",
+  "refreshMovements": "Refresh movements",
+  "noStockMovementsYet": "No stock movements yet",
+  "noMovementsMatchFilters": "No movements match these filters",
+  "noStockMovementsBody": "Receive, issue, transfer, or adjust stock to build your history.",
+  "noMovementsMatchBody": "Try changing or clearing the filters.",
+  "itemLabel": "Item",
+  "locationLabel": "Location",
+  "dateLabel": "Date",
+  "archivedSuffix": " (archived)",
+
+  "addParty": "Add {type}",
+  "@addParty": {
+    "placeholders": { "type": { "type": "String" } }
+  },
+  "editParty": "Edit {type}",
+  "@editParty": {
+    "placeholders": { "type": { "type": "String" } }
+  },
+  "suppliersPlural": "Suppliers",
+  "customersPlural": "Customers",
+  "activeFilter": "Active",
+  "noArchivedParty": "No archived {type}s",
+  "@noArchivedParty": {
+    "placeholders": { "type": { "type": "String" } }
+  },
+  "noPartyYet": "No {type}s yet",
+  "@noPartyYet": {
+    "placeholders": { "type": { "type": "String" } }
+  },
+  "partyAddContactHint": "Add a contact to attach it to stock movements.",
+  "editPartyTooltip": "Edit {name}",
+  "@editPartyTooltip": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "restorePartyTooltip": "Restore {name}",
+  "@restorePartyTooltip": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "archivePartyTooltip": "Archive {name}",
+  "@archivePartyTooltip": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "partiesLoadError": "Could not load suppliers and customers.",
+  "noContactDetails": "No contact details",
+  "archivePartyTitle": "Archive {name}?",
+  "@archivePartyTitle": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "archivePartyMessage": "Past movements will keep their saved contact details.",
+  "partyName": "Name",
+  "partyNameRequired": "Enter a name.",
+  "partyPhone": "Phone",
+  "partyEmail": "Email",
+  "partyEmailInvalid": "Enter a valid email address.",
+  "partyAddress": "Address",
+  "partyNotes": "Notes",
+  "saveContact": "Save contact",
+
+  "stockCountsTitle": "Stock counts",
+  "stockCountsSubtitle": "Count a warehouse or any location. Confirming a count records adjustment movements for the differences.",
+  "startStockCount": "Start stock count",
+  "countHistory": "Count history",
+  "noStockCountsYet": "No stock counts yet. Start a count to begin.",
+  "entireWarehouse": "Entire warehouse",
+  "archivedLocation": "Archived location",
+  "countProgress": "{completed}/{total} counted",
+  "@countProgress": {
+    "placeholders": {
+      "completed": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "itemsCounted": "{completed}/{total} items counted",
+  "@itemsCounted": {
+    "placeholders": {
+      "completed": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "countCompleted": "Completed",
+  "countInProgress": "In progress",
+  "createActiveBinBeforeCounting": "Create an active bin location before counting.",
+  "countScope": "Count scope",
+  "startAction": "Start",
+  "completedStockCount": "Completed stock count",
+  "stockCountTitle": "Stock count",
+  "addItemBin": "Add item / bin",
+  "scanItem": "Scan item",
+  "noStockInScope": "No stock is currently recorded in this scope. Add an item and bin to count found stock.",
+  "saveProgress": "Save progress",
+  "confirmCount": "Confirm count",
+  "systemQuantity": "System quantity: {quantity}",
+  "@systemQuantity": {
+    "placeholders": { "quantity": { "type": "int" } }
+  },
+  "countedQuantity": "Counted quantity",
+  "enterPhysicalCount": "Enter the physical count",
+  "notCountedYet": "Not counted yet",
+  "differenceLabel": "Difference: {value}",
+  "@differenceLabel": {
+    "placeholders": { "value": { "type": "String" } }
+  },
+  "addActiveItemAndBin": "Add an active item and bin before counting.",
+  "noActiveItemMatchesBarcode": "No active item matches that barcode.",
+  "stockCountProgressSaved": "Stock count progress saved.",
+  "enterCountedQuantityForAll": "Enter a counted quantity for every item first.",
+  "confirmStockCountTitle": "Confirm stock count?",
+  "confirmStockCountMessage": "Differences will be recorded as count-correction movements. This action cannot be undone.",
+  "keepCounting": "Keep counting",
+  "confirmAction": "Confirm",
+  "enterWholeZeroOrGreater": "Enter a whole number zero or greater.",
+  "addItemToCount": "Add item to count",
+  "binLabel": "Bin",
+  "addAction": "Add",
+  "chooseScannedItemBin": "Choose the scanned item bin",
+
+  "recordStockMovement": "Record stock movement",
+  "addActiveItemBeforeRecording": "Add an active item before recording stock.",
+  "createActiveBinBeforeRecording": "Create an active bin location before recording stock.",
+  "chooseItem": "Choose an item.",
+  "adjustmentDirection": "Adjustment direction",
+  "removeStock": "Remove stock",
+  "fromLocation": "From location",
+  "toLocation": "To location",
+  "quantityLabel": "Quantity",
+  "quantityGreaterThanZeroError": "Enter a quantity greater than zero.",
+  "reasonLabel": "Reason",
+  "chooseReason": "Choose a reason.",
+  "enterReason": "Enter a reason.",
+  "referenceOptional": "Reference number (optional)",
+  "batchLotOptional": "Batch / lot number (optional)",
+  "addExpiryDateOptional": "Add expiry date (optional)",
+  "expiryDateValue": "Expiry date: {date}",
+  "@expiryDateValue": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "noteOptional": "Note (optional)",
+  "savingLabel": "Saving…",
+  "saveMovement": "Save movement",
+  "chooseField": "Choose a {label}.",
+  "@chooseField": {
+    "placeholders": { "label": { "type": "String" } }
+  },
+  "partyTypeOptional": "{type} (optional)",
+  "@partyTypeOptional": {
+    "placeholders": { "type": { "type": "String" } }
+  },
+  "addContactsFromMovements": "Add contacts from the Movements tab.",
+  "noneOption": "None",
+  "noStockBatchesAvailable": "No stock batches are available in the selected location.",
+  "batchToUse": "Batch to use",
+  "batchSuggestionHelper": "Suggested in FEFO order, then FIFO.",
+  "noExpiry": "no expiry",
+  "expiryShort": "exp {date}",
+  "@expiryShort": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "batchOptionLabel": "{batch} · {quantity} · {expiry}",
+  "@batchOptionLabel": {
+    "placeholders": {
+      "batch": { "type": "String" },
+      "quantity": { "type": "int" },
+      "expiry": { "type": "String" }
+    }
+  },
+  "checkMovementDetails": "Check the movement details.",
+  "adjustDamaged": "Damaged",
+  "adjustExpired": "Expired",
+  "adjustLost": "Lost",
+  "adjustFound": "Found",
+  "adjustCountCorrection": "Count correction",
+
+  "colCostPerUnit": "Cost per unit",
+  "colStockValue": "Stock value",
+  "colItemCount": "Item count",
+  "colTotalUnits": "Total units",
+  "colType": "Type",
+  "colReference": "Reference",
+  "colCreatedBy": "Created by",
+  "colLastOut": "Last OUT",
+  "colDaysSinceOut": "Days since OUT",
+  "colReorderLevel": "Reorder level",
+  "colShortage": "Shortage",
+  "colLocations": "Locations",
+  "colBatchLot": "Batch / lot",
+  "colExpiryDate": "Expiry date",
+  "colDaysRemaining": "Days remaining"
+}
