@@ -96,6 +96,7 @@ lib/
   app.dart
   core/
     constants/
+    data/
     theme/
   features/
     auth/
@@ -143,6 +144,46 @@ JSON in separate boxes, with the warehouse hierarchy in its own box, in the app
 support directory. Existing saved quantities and free-text locations are
 migrated to opening-balance movements assigned to generated legacy bins; older
 movement location fields are migrated to source and destination bins.
+
+## Cloud sync and offline support (prepared, not enabled)
+
+The app already keeps cloud-facing dependencies out of its UI and controllers:
+inventory, contacts, sessions, roles, and activity records are all accessed
+through repository interfaces. Hive implementations currently provide the local
+adapters. A `SyncRepository` contract in `lib/core/data/sync_repository.dart`
+also defines the future push/pull/status boundary. The default implementation
+is deliberately disabled and reports offline, so no network sync, account
+linking, or cloud database is required today.
+
+When cloud sync is requested, implement it in this order:
+
+1. Replace each Hive implementation with a remote or hybrid repository that
+   still implements the existing `StorageRepository`, `PartyRepository`,
+   `SessionRepository`, `UserRoleRepository`, and `ActivityLogRepository`
+   interfaces.
+2. Add a sync metadata field to every persisted entity: stable server ID,
+   `updatedAt`, `deletedAt` or tombstone state, and a device-specific revision.
+   Preserve Hive as the offline source of truth and queue all writes locally
+   before attempting network transfer.
+3. Implement `SyncRepository.push` and `SyncRepository.pull` for the chosen
+   backend. Firebase Firestore or Supabase can be adapters behind this contract;
+   neither is currently connected.
+4. Use movement IDs and item/location/party IDs as stable keys. Movement
+   records must remain append-only and must never be updated or deleted during
+   normal synchronization. Resolve item metadata conflicts using `updatedAt`,
+   revision, and an explicit conflict policy.
+5. Rebuild stock totals and batch balances locally from the merged movement
+   history after any pull. Do not sync or overwrite computed stock quantities,
+   because stock must remain derived from movements.
+6. Merge remote and local sessions carefully. Authentication belongs in the
+   backend service, while Hive only caches the authorized local session.
+   Roles and sensitive audit data must be checked by backend rules.
+7. Upload the queued changes when connectivity returns, download changes since
+   the last cursor, apply remote tombstones, and retry transient failures with
+   backoff. Surface conflicts rather than silently overwriting warehouse data.
+8. Add backend integration tests plus offline/online transition tests for
+   repeated writes, duplicate deliveries, concurrent edits, movement ordering,
+   and cached stock rebuilds.
 
 ## Run locally
 

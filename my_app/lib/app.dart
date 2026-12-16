@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/constants/app_constants.dart';
+import 'core/data/sync_repository.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/auth_service.dart';
 import 'features/auth/data/session_repository.dart';
@@ -25,6 +26,7 @@ class MyApp extends StatelessWidget {
     this.userRoleRepository,
     this.activityLogRepository,
     this.localAlertService,
+    this.syncRepository,
     this.authService = const DemoAuthService(),
   });
 
@@ -34,6 +36,7 @@ class MyApp extends StatelessWidget {
   final UserRoleRepository? userRoleRepository;
   final ActivityLogRepository? activityLogRepository;
   final LocalAlertService? localAlertService;
+  final SyncRepository? syncRepository;
   final AuthService authService;
 
   @override
@@ -58,6 +61,9 @@ class MyApp extends StatelessWidget {
         ),
         activityLogRepositoryProvider.overrideWithValue(
           activityLogRepository ?? InMemoryActivityLogRepository(),
+        ),
+        syncRepositoryProvider.overrideWithValue(
+          syncRepository ?? const DisabledSyncRepository(),
         ),
       ],
       child: MaterialApp(
