@@ -11,11 +11,27 @@ class AppTheme {
 
   static ThemeData _createTheme(Brightness brightness) {
     final isLight = brightness == Brightness.light;
-    final colors = ColorScheme.fromSeed(
+    final seededColors = ColorScheme.fromSeed(
       seedColor: AppColors.brandGreen,
       brightness: brightness,
       surface: isLight ? AppColors.canvas : AppColors.darkCanvas,
       error: AppColors.error,
+    );
+    final colors = seededColors.copyWith(
+      primary: isLight ? AppColors.brandGreen : AppColors.darkBrandGreen,
+      onPrimary: isLight ? Colors.white : const Color(0xFF102118),
+      secondary: isLight ? AppColors.secondary : AppColors.darkSecondary,
+      tertiary: AppColors.tertiary,
+      surface: isLight ? AppColors.canvas : AppColors.darkCanvas,
+      surfaceContainerLowest: isLight
+          ? const Color(0xFFFFFFFF)
+          : const Color(0xFF171E1B),
+      surfaceContainerLow: isLight
+          ? const Color(0xFFFAFBF9)
+          : AppColors.darkSurface,
+      outlineVariant: isLight
+          ? const Color(0xFFDCE2DD)
+          : const Color(0xFF38443E),
     );
     final textTheme = AppTextStyles.forColorScheme(colors);
     return ThemeData(
@@ -25,6 +41,17 @@ class AppTheme {
       textTheme: textTheme,
       splashFactory: InkRipple.splashFactory,
       scaffoldBackgroundColor: colors.surface,
+      appBarTheme: AppBarTheme(
+        backgroundColor: colors.surface,
+        foregroundColor: colors.onSurface,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: textTheme.titleLarge,
+      ),
+      dividerTheme: DividerThemeData(
+        color: colors.outlineVariant,
+        thickness: 1,
+        space: 1,
+      ),
       cardTheme: CardThemeData(
         color: colors.surfaceContainerLow,
         elevation: 0,
@@ -47,8 +74,27 @@ class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: colors.surface,
-        indicatorColor: colors.secondaryContainer,
-        labelTextStyle: WidgetStatePropertyAll(textTheme.labelMedium),
+        indicatorColor: colors.primaryContainer,
+        elevation: 0,
+        height: 72,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          return textTheme.labelMedium?.copyWith(
+            color: states.contains(WidgetState.selected)
+                ? colors.primary
+                : colors.onSurfaceVariant,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w500,
+          );
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          return IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? colors.primary
+                : colors.onSurfaceVariant,
+          );
+        }),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,

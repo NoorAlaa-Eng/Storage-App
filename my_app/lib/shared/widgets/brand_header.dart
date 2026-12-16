@@ -53,8 +53,15 @@ class BrandHeader extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(right: 6),
           child: Chip(
+            backgroundColor: colors.surfaceContainerHigh,
+            side: BorderSide.none,
             visualDensity: VisualDensity.compact,
-            label: Text(role.label),
+            label: Text(
+              role.label,
+              style: textTheme.labelMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
           ),
         ),
         if (onAdd != null)

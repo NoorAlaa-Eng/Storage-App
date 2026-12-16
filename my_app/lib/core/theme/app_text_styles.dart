@@ -7,21 +7,21 @@ class AppTextStyles {
     return TextTheme(
       displaySmall: TextStyle(
         color: colors.onSurface,
-        fontSize: 34,
+        fontSize: 32,
         height: 1.12,
         fontWeight: FontWeight.w700,
         letterSpacing: -1,
       ),
       headlineMedium: TextStyle(
         color: colors.onSurface,
-        fontSize: 30,
+        fontSize: 28,
         height: 1.15,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.8,
       ),
       headlineSmall: TextStyle(
         color: colors.onSurface,
-        fontSize: 25,
+        fontSize: 23,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.5,
       ),

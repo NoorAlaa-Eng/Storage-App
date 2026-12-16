@@ -106,14 +106,14 @@ flutter_launcher_icons:
   ios: true
   image_path: assets/branding/app_icon.png
   remove_alpha_ios: true
-  background_color_ios: "#45F02F"
-  adaptive_icon_background: "#45F02F"
+  background_color_ios: "#315D4B"
+  adaptive_icon_background: "#315D4B"
   adaptive_icon_foreground: assets/branding/launcher_foreground.png
   web:
     generate: true
     image_path: assets/branding/app_icon.png
-    background_color: "#45F02F"
-    theme_color: "#45F02F"
+    background_color: "#315D4B"
+    theme_color: "#315D4B"
   windows:
     generate: true
     image_path: assets/branding/app_icon.png
@@ -123,7 +123,7 @@ flutter_launcher_icons:
     image_path: assets/branding/app_icon.png
 
 flutter_native_splash:
-  color: "#45F02F"
+  color: "#315D4B"
   color_dark: "#141B17"
   image: assets/branding/splash_logo.png
   image_dark: assets/branding/splash_logo.png
@@ -132,7 +132,7 @@ flutter_native_splash:
   web: true
   web_image_mode: center
   android_12:
-    color: "#45F02F"
+    color: "#315D4B"
     color_dark: "#141B17"
     image: assets/branding/splash_logo.png
     image_dark: assets/branding/splash_logo.png
