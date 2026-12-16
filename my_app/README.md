@@ -1,0 +1,179 @@
+# Storehouse
+
+Storehouse is a local-first Flutter warehouse inventory app for tracking items,
+their stock movements, and where they are stored.
+
+## Features
+
+- Add, edit, view, and archive items (with undo) with SKU, barcode, unit and
+  conversion details, cost/selling prices, reorder level, and optional photo.
+- Derive stock from opening-balance and in/out movement records; stock is never
+  edited directly.
+- Organize inventory locations as Warehouse → Zone → Aisle → Shelf → Bin.
+- Create, rename, archive, and restore locations; search or drill down to a bin
+  when assigning stock.
+- Track stock per bin, including adding stock to multiple bins for one item.
+- Receive, issue, transfer, and adjust stock through movement records, with
+  source-bin validation that prevents issuing or transferring unavailable stock.
+- Review item movement history or the global movement register, filterable by
+  type, item, location, and date range.
+- Keep reference numbers, supplier/customer, batch, expiry, notes, and the
+  signed-in username with each movement.
+- Manage supplier and customer contacts with phone, email, address, and notes;
+  archive contacts without changing historical movement details.
+- Track remaining stock by batch and expiry date. Issue, transfer, or adjust
+  stock from a selected batch, with FEFO suggestions followed by FIFO.
+- Review expired stock and batches expiring within the default 30-day window.
+- Calculate per-bin and total stock from movement records, caching totals during
+  the session and rebuilding them from movements when required.
+- Scan item barcodes or QR codes to find items, prefill a new item's barcode,
+  or start an IN/OUT movement; Windows and web use manual barcode entry.
+- Generate QR and Code 128 item labels as PDFs for sharing or printing.
+- Track category, notes, and low-stock status.
+- Search, filter by category, and sort the inventory.
+- Review totals and category/location summaries.
+- Maintain supplier and customer directories and inspect expiry alerts.
+- Review a warehouse dashboard with total stock value, reorder and expiry
+  counts, today's IN/OUT totals, and recent movements.
+- Use the 14-day movement chart, stock value by category, and a low-stock list
+  with a quick receive action.
+- Review current stock by item or location, stock value by category, movements
+  for a selected date range, low stock, expiring lots, and slow/dead stock
+  without an OUT movement during a configurable period.
+- Export and share any report as an Excel workbook or a paginated PDF.
+- Start and resume stock count sessions for a warehouse or any location in its
+  hierarchy. Enter counts manually or scan an item's barcode, then choose its
+  bin; add item/bin pairs for unexpected stock.
+- Review system-versus-counted differences and confirm them as count-correction
+  adjustment movements; if any stock movement is recorded during a count, start
+  a fresh count before confirming to avoid reconciling against stale stock.
+- Keep completed and in-progress stock count sessions in local storage.
+- Receive local low-stock and expiry notifications on supported native
+  platforms after granting notification permission.
+- Persist inventory and the demo login session locally with Hive CE.
+- Light and dark themes, responsive layouts, and accessible text scaling.
+
+### Demo sign-in
+
+Enter any non-empty username and the password `123`. This is demo-only
+authentication, not a security boundary or production login. The app remembers
+the signed-in username and role locally; it does not persist the password.
+
+### Local roles and activity history
+
+- Admin can manage users and roles as well as all inventory features.
+- Manager can manage inventory, locations, and contacts, but not user roles.
+- Storekeeper can record movements, scan items, and complete stock counts.
+- Viewer has read-only access.
+- Admins can assign roles from **Manage users** in the account menu. A new
+  username receives the Admin role by default in this demo implementation.
+- **Activity log** records item, movement, location, contact, and stock-count
+  actions with the actor and timestamp. Movement records also retain their
+  `createdBy` field.
+
+Roles and audit records are stored locally in Hive. They are intended for a
+single-device demo and are not secure authentication or a tamper-proof audit
+trail; multi-user enforcement and trusted identity require a backend.
+
+## Screenshots
+
+| Screen | Placeholder |
+| --- | --- |
+| Overview | Replace with a screenshot of dashboard metrics, alerts, and charts. |
+| Storage | Replace with a screenshot of the searchable item list or wide-screen grid. |
+| Locations | Replace with a screenshot of the location hierarchy and bin picker. |
+| Movements | Replace with a screenshot of the movement register and filters. |
+| Stock counts | Replace with a screenshot of count progress and differences. |
+| Reports | Replace with a screenshot of report selection and export actions. |
+| Item details | Replace with a screenshot of stock value, stock by location, and history. |
+| Item label | Replace with a screenshot of the generated QR/barcode label PDF. |
+
+## Project structure
+
+```text
+lib/
+  main.dart
+  app.dart
+  core/
+    constants/
+    theme/
+  features/
+    auth/
+      data/
+      models/
+      state/
+      auth_service.dart
+      login_page.dart
+      user_management_page.dart
+    storage/
+      data/
+        activity_log_repository.dart
+      models/
+      services/
+        local_alert_service.dart
+        report_export_service.dart
+        warehouse_report_service.dart
+      state/
+      ui/
+        pages/
+          expiry_tracking_page.dart
+          party_management_page.dart
+          storage_reports_page.dart
+          storage_counts_page.dart
+          stock_count_session_page.dart
+        widgets/
+  shared/
+    widgets/
+assets/
+  branding/
+test/
+  features/
+    auth/data/
+    storage/
+      data/
+      models/
+      services/
+      state/
+  widget_test.dart
+```
+
+The UI reads and updates inventory through the repository-backed Riverpod
+controller. Hive CE stores item JSON, stock movement records, and count session
+JSON in separate boxes, with the warehouse hierarchy in its own box, in the app
+support directory. Existing saved quantities and free-text locations are
+migrated to opening-balance movements assigned to generated legacy bins; older
+movement location fields are migrated to source and destination bins.
+
+## Run locally
+
+Install Flutter, then run:
+
+```shell
+flutter pub get
+flutter run
+```
+
+On Windows, enable Developer Mode (or otherwise enable symlink support) before
+building, as required by Flutter plugins such as `path_provider`.
+On mobile, allow camera access to scan barcodes. Windows and web use the manual
+barcode-entry flow instead.
+Local alerts are checked when the app loads inventory and after inventory
+changes; they do not run a background schedule while the app is closed.
+
+## Tests and analysis
+
+```shell
+flutter analyze
+flutter test
+```
+
+## Branding assets
+
+The launcher icon and native splash use the Storehouse brand green. Their source
+images are in `assets/branding/`; regenerate platform assets after changing
+those images or their configuration:
+
+```shell
+dart run flutter_launcher_icons
+dart run flutter_native_splash:create
+```
