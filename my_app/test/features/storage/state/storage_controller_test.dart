@@ -446,6 +446,7 @@ class _MemoryStorageRepository implements StorageRepository {
   Future<void> updateItem(StorageItem item) async {
     if (failNextUpdate) {
       failNextUpdate = false;
+      // Deliberate test failure; the debugger may pause here in Debug Test mode.
       throw const StoragePersistenceException(
         'Could not update the item.',
         'simulated failure',

@@ -120,7 +120,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Movements'));
+    await tester.tap(find.text('Move'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Scan barcode'));
     await tester.pumpAndSettle();
@@ -376,7 +376,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Movements'));
+    await tester.tap(find.text('Move'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Suppliers & customers'));
     await tester.pumpAndSettle();
@@ -883,7 +883,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Movements'));
+    await tester.tap(find.text('Move'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Issue'));
     await tester.pumpAndSettle();

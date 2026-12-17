@@ -371,7 +371,7 @@ abstract class AppLocalizations {
   /// No description provided for @navMovements.
   ///
   /// In en, this message translates to:
-  /// **'Movements'**
+  /// **'Move'**
   String get navMovements;
 
   /// No description provided for @navCounts.

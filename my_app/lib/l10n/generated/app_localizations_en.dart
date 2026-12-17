@@ -147,7 +147,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navLocations => 'Locations';
 
   @override
-  String get navMovements => 'Movements';
+  String get navMovements => 'Move';
 
   @override
   String get navCounts => 'Counts';
